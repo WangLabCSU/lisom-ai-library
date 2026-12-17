@@ -12,5 +12,10 @@
   "upstream": "https://github.com/WangLabCSU/SigBridgeR",
   "upstream_commit": "f3812710c983269fd54e668e1bc3b51c8bebcfaf",
   "upstream_path": ".github/workflows/AI_updates_NEWS.yml",
-  "update_policy": "review-security-and-release-automation"
+  "update_policy": "review-security-and-release-automation",
+  "curation": {
+    "status": "reviewed",
+    "reviewed_on": "2026-12-17",
+    "adaptations": ["Removed trailing spaces inside two GPL code-block fences; license wording is unchanged."]
+  }
 }

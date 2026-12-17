@@ -155,6 +155,7 @@ skills/my-task/
 
 ```bash
 PYTHONPATH=src python3 -m lisom_ai_library verify
+python3 scripts/validate_repo.py
 python3 -m unittest discover -s tests -v
 python3 scripts/audit_public.py
 git diff --check
@@ -176,6 +177,7 @@ PR 说明应包含：
 
 - 至少一名维护者审查；涉及权限、外部服务、科学方法或许可证的变化需要相应领域审查。
 - 审查重点是复用契约、安全边界、可验证性和维护成本，不只是代码风格。
+- 涉及科学方法的贡献应说明权威依据、适用范围、局限和验证证据，不得把结构化提示词称为科学验证。
 - CI 必须通过；失败时先修复，不以“本地可用”为理由跳过。
 - 合并后更新 `CHANGELOG.md`，写明新增、修复和限制。
 
@@ -192,3 +194,14 @@ PR 说明应包含：
 ## 8. 安全报告
 
 不要在公开 Issue 中发布真实密钥、患者数据、私有仓库地址或服务器信息。发现敏感信息泄露时，先轮换凭据，再联系维护者处理内容和历史。
+
+## 9. 持续集成检查
+
+每次 push、pull request 和手动触发都会运行 GitHub Actions：
+
+- Python 3.11 与 3.13：安装包和可选依赖，运行单元测试、模块校验与公开审计。
+- Repository quality：校验 Markdown 链接与代码块、Python/Shell/JSON 语法、模块清单和补丁空白错误。
+- Action 固定到提交 SHA；工作流权限只有 `contents: read`，不保存 checkout 凭据。
+- 同一分支或 PR 的新推送会取消尚未完成的旧运行；每个作业都有超时限制。
+
+这些检查证明仓库结构、安装和已覆盖行为正常，不证明 AI 模块的科学准确性。科学使用边界见 [科研使用规范](docs/SCIENTIFIC_USE.md)。

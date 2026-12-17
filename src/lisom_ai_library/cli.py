@@ -116,6 +116,9 @@ def check_module_dependencies(module: dict, errors: list[str]) -> None:
 
 
 def command_show(args: argparse.Namespace) -> int:
+    if not args.module and not args.key:
+        print("error: show requires a module name or --key", file=sys.stderr)
+        return 2
     root = find_root()
     maintained = load_modules(root)
     candidates = load_catalog_components(root) if args.source == "all" else []
@@ -327,7 +330,7 @@ def build_parser() -> argparse.ArgumentParser:
     verify_cmd.add_argument("--module")
     verify_cmd.set_defaults(func=command_verify)
     show_cmd = commands.add_parser("show", help="Show one module or component and its reuse boundary")
-    show_cmd.add_argument("module")
+    show_cmd.add_argument("module", nargs="?")
     show_cmd.add_argument("--source", choices=("maintained", "all"), default="maintained")
     show_cmd.add_argument("--kind", choices=sorted(COMPONENT_KINDS))
     show_cmd.add_argument("--key")

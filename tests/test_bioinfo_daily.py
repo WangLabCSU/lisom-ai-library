@@ -84,6 +84,15 @@ class BioinfoDailyTests(unittest.TestCase):
             self.assertNotIn("command not found", result.stderr)
             self.assertNotIn("No such file or directory", result.stderr)
 
+    def test_reading_hint_is_not_a_scientific_quality_score(self):
+        module = load_script("pubmed_search.py")
+        article = {"title": "A novel breakthrough", "abstract": "", "journal": "Nature"}
+        hint = module.calculate_innovation_score(article)
+        self.assertGreater(hint, 0)
+        summary = module.generate_summary([{**article, "innovation_score": hint}])
+        self.assertIn("非质量或创新性评价", summary)
+        self.assertNotIn("亮点研究", summary)
+
 
 if __name__ == "__main__":
     unittest.main()

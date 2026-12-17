@@ -45,13 +45,25 @@ lisom-ai list --offset 20 --limit 20
 # 查看契约、来源、许可证和入口
 lisom-ai show evidence-level-ranker --json
 lisom-ai show pubmed-search --json
+lisom-ai show pubmed-search --json | jq '.parent, .manifest'
 
 # 安装前校验所有模块或单个模块
 lisom-ai verify
 lisom-ai verify --module scientific-paper-audit
 ```
 
-`show --json` 包含来源、固定提交和许可证字段；普通文本输出侧重展示任务、路径、权限和入口。`verify` 检查清单、入口、Python 语法和声明的依赖，不会运行模块或访问外部服务。校验通过表示“结构与依赖满足声明”，不表示科学结论已经正确。
+Skill、Prompt、Agent 和 Workflow 的 `show --json` 包含各自清单中的来源、固定提交和许可证字段；Component 是父 Skill 的一部分，其 JSON 通过 `parent` 和 `manifest` 指向父级 `library.json`，来源与许可证应在该清单中查看。MCP 的来源、权限和模板字段以 `mcp/catalog.json` 为准，不保证包含许可证或固定提交。普通文本输出侧重展示任务、路径、权限和入口。`verify` 检查清单、入口、Python 语法和声明的依赖，不会运行模块或访问外部服务。校验通过表示“结构与依赖满足声明”，不表示科学结论已经正确。
+
+### 1.4 外部 Skill 合集与本库的关系
+
+本库不会自动扫描、导入或执行你另存的第三方 Skill 合集。对于包含数千个 Skill 的合集，推荐按需使用，而不是全部加载：
+
+1. 先在上合集中按任务搜索 `SKILL.md`，检查目录结构、来源、许可证、更新时间和脚本。
+2. 只把选中的 Skill 目录复制到当前 agent 的技能目录，或让 agent 在限定目录内读取它；不要修改合集原始目录。
+3. 阅读该 Skill 的输入、输出、权限和依赖，用无敏感数据的小样本试运行，再人工核对结果。
+4. 需要团队复用时，按 [模块契约](MODULE_CONTRACT.md) 收录进本库并补充 `library.json`、来源、许可证、适配说明和测试；不要直接把整个合集提交进来。
+
+`catalog/ai_components.json` 用于登记尚未正式收录的外部参考项，当前为空。录入后可用 `lisom-ai list --source all --kind skill` 或 `lisom-ai show --source all --key KEY` 检索。`reference-only` 仅表示可发现，不表示已验证、可自动安装或获得再分发授权；安装前仍需阅读上游许可证。
 
 ## 2. 安装并使用 Skill 或 Component
 
@@ -192,7 +204,7 @@ lisom-ai install-mcp --module lisom-catalog --target ../lisom-ai-mcp.local.toml
 |---|---|---|
 | `experimental` | 方法或流程仍在验证 | 小范围试用，人工复核所有关键输出 |
 | `usable-with-dependencies` | 契约稳定，但需要额外依赖或环境 | 满足依赖后使用，并检查权限 |
-| `usable` | 纯文档能力，输入输出契约明确 | 仍需核对证据和科学适用性 |
+| `usable` | 输入输出契约和文档完整 | 运行方式与依赖以清单为准；仍需核对证据和科学适用性 |
 | `stable` | 有重复使用、测试和维护记录 | 可以按文档使用，仍需遵守安全边界 |
 | `configuration-only` | 仅登记外部宿主服务 | 不代表源码由本库维护 |
 

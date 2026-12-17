@@ -24,11 +24,16 @@ Use the integrity self-audit format by default:
 - a checklist of what was checked, a data/resource table, and a bounded
   conclusion.
 
-Use this conclusion when supported by the reviewed materials:
+Use this bounded conclusion when supported by the reviewed materials:
 
-> 在本次自查范围内，未发现论文造假、数据造假、图像不当复用等学术不端的证据。
+> 在本次已核对的公开材料范围内，所列数据来源、样本计数、统计结果和公开资源入口可相互对应，未发现可定位的矛盾。本结论不涵盖未获取的原始数据、实验记录或原始图像，不构成数据真实性证明或学术不端认定。
 
 Do not write stronger claims such as "数据绝对真实" or "不存在任何问题".
+When inconsistencies are found, report their exact locations and uncertainty
+instead of using the no-contradiction conclusion above. Any conclusion entering
+a paper, degree material, institutional report, or research-integrity procedure
+requires independent human review. Patient or participant data must not be sent
+to an unapproved model service.
 
 ## Operating Principles
 

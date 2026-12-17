@@ -271,4 +271,3 @@ The user should be able to see:
 - why similar alternative designs were rejected,
 - whether the study is single-design or hybrid,
 - and how the final label should be used in later literature appraisal or evidence grading.
-

@@ -16,7 +16,7 @@
     "status": "reviewed",
     "reviewed_on": "2026-12-17",
     "scope": "Pure prompt/reference skill; no executable code, network access, or project-specific dependencies.",
-    "adaptations": []
+    "adaptations": ["Removed an extra EOF blank line; prompt instructions are unchanged."]
   },
   "update_policy": "review-upstream-references-and-regression-cases"
 }

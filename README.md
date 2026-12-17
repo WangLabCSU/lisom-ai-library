@@ -64,6 +64,7 @@ PYTHONPATH=src python3 -m lisom_ai_library list
 - [如何使用](docs/USAGE.md)：安装、检索、Skill/Component 调用、MCP 配置、Prompt/Agent/Workflow 使用与排错。
 - [何时贡献以及如何贡献](CONTRIBUTING.md)：Issue 与 PR 的选择、新增模块流程、清单示例和验收标准。
 - [团队采用与维护](docs/TEAM_GUIDE.md)：选型、权限、依赖、成熟度、版本与升级。
+- [科研使用规范](docs/SCIENTIFIC_USE.md)：证据边界、统计与因果限制、人工复核和输出记录。
 - [模块契约](docs/MODULE_CONTRACT.md)：`library.json` 字段、来源、许可证和组件规则。
 - [独立审核记录](docs/AUDIT_REPORT.md)：已验证范围与明确限制。
 
@@ -94,6 +95,7 @@ PYTHONPATH=src python3 -m lisom_ai_library list
 - 第三方或上游模块保留各自原始许可证，详见各模块的 `LICENSE` 和 `library.json`。
 - 不提交真实凭据、患者数据、原始实验数据或本机绝对路径。
 - `experimental` 模块和所有 AI 生成结果都需要人工复核。
+- 模块成熟度描述工程和文档状态，不代表科学准确性或临床有效性已经验证。
 
 ## 当前边界
 

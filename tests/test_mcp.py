@@ -214,9 +214,13 @@ class MCPTests(unittest.TestCase):
         resolved = cli("show", "pubmed-search", "--source", "all", "--kind", "component", "--json")
         self.assertEqual(resolved.returncode, 0, resolved.stderr)
         self.assertEqual(json.loads(resolved.stdout)["name"], "pubmed-search")
-        missing = cli("show", "ignored", "--source", "all", "--key", "example/missing:skill:SKILL.md", "--json")
+        missing = cli("show", "--source", "all", "--key", "example/missing:skill:SKILL.md", "--json")
+        self.assertEqual(missing.returncode, 1)
         self.assertNotEqual(missing.returncode, 0)
         self.assertIn("Unknown", missing.stderr)
+        empty = cli("show", "--json")
+        self.assertEqual(empty.returncode, 2)
+        self.assertIn("requires a module name or --key", empty.stderr)
 
 
 if __name__ == "__main__":

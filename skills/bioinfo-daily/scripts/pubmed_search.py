@@ -321,7 +321,7 @@ def filter_high_impact(articles: List[Dict]) -> List[Dict]:
 
 
 def calculate_innovation_score(article: Dict) -> int:
-    """计算文章创新性得分"""
+    """Calculate an unvalidated keyword/journal reading hint, not study quality."""
     score = 0
     title = article.get("title", "").lower()
     abstract = article.get("abstract", "").lower()
@@ -335,7 +335,7 @@ def calculate_innovation_score(article: Dict) -> int:
     elif any(j in journal for j in ["lancet", "jama", "bmj"]):
         score += 25
 
-    # 创新性关键词
+    # Reading-hint keywords only; these do not establish novelty or quality.
     innovation_keywords = [
         ("novel", 5), ("new", 3), ("first", 5), ("breakthrough", 8),
         ("innovative", 5), ("pioneering", 6), ("landmark", 7),
@@ -383,12 +383,12 @@ def generate_summary(articles: List[Dict]) -> str:
         cat_str = ", ".join([f"{cat.split()[1] if ' ' in cat else cat}({count}篇)" for cat, count in sorted(categories.items(), key=lambda x: -x[1])[:3]])
         summary_parts.append(f"；主要涉及 {cat_str}")
 
-    # 找出最具创新性的文章
+    # Surface a keyword-based reading hint, never a scientific-quality claim.
     if articles:
         most_innovative = max(articles, key=lambda x: x.get("innovation_score", 0))
         if most_innovative.get("innovation_score", 0) > 20:
             title = most_innovative.get("title", "")[:50] + "..." if len(most_innovative.get("title", "")) > 50 else most_innovative.get("title", "")
-            summary_parts.append(f"。亮点研究：{title}")
+            summary_parts.append(f"。关键词阅读线索（非质量或创新性评价）：{title}")
 
     return "".join(summary_parts)
 

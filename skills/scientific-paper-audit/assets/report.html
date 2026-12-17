@@ -30,6 +30,8 @@
       {{ r.boundary }}<br><br>
       本报告评估数据可追溯性、统计稳健性、可重复性与报告透明度，不构成学术不端认定、
       法律意见或对研究价值的最终评价。
+      <br><br><strong>旧版量表提示：</strong>本模板的 A/B/C/D 等级和可复核性评分是未经验证的编辑启发式，
+      不得用于科学质量、数据真实性、学术不端认定或论文排名。正式使用请优先选择 integrity self-audit 格式。
     </div>
     <div class="cover-score" style="--score: {{ r.score_angle }}">
       <div><strong>{{ "%.1f"|format(r.overall_score) }}</strong><span>可复核性评分 / 100</span></div>
@@ -54,8 +56,9 @@
       <div class="grade-letter">{{ r.grade }}</div>
       <div class="score">{{ "%.1f"|format(r.overall_score) }}</div>
       <div class="caption">数据与可复核性综合评分</div>
-      <div class="tiny" style="margin-top:3mm">
+    <div class="tiny" style="margin-top:3mm">
         A ≥ 85 · B 70–84<br>C 55–69 · D &lt; 55
+        <br><br>未经验证的编辑启发式，不是科学质量或真实性评价。
       </div>
     </div>
   </div>
@@ -210,9 +213,9 @@
       证明造假。真正的不端认定需要原始数据、原始图像、实验记录、代码运行记录和机构调查。</p>
     </div>
     <div>
-      <h3>分数的使用方式</h3>
-      <p>A/B 表示材料层面较易复核；C 表示需要实质补充；D 表示关键链条缺失。分数不评价创新性、期刊层级、
-      临床重要性或作者声誉，也不用于论文之间进行简单排名。</p>
+      <h3>旧版分数的使用方式</h3>
+      <p>A/B/C/D 与加权总分是未经验证的编辑启发式，不能证明科学质量、数据真实性或学术不端，
+      不得用于论文排名、临床判断或机构决定。C/D 仅表示该旧模板提示需要进一步核对；发现的具体问题必须回到原文定位。</p>
     </div>
   </div>
 

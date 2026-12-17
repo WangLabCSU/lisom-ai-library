@@ -323,4 +323,3 @@ A high-quality output from this skill should:
 - provide citation-safe corrected wording the user can actually reuse
 - make uncertainty explicit when source access is incomplete
 - never invent references, study details, or results
-

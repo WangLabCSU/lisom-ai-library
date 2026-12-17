@@ -1,4 +1,10 @@
-# Report JSON Schema
+# Report JSON Schema (Legacy Journal-Review Renderer)
+
+This document describes `scripts/render_report.py` and `assets/report.html` only.
+It is not the formal research-integrity self-audit mode. Its scores and grades
+are unvalidated editorial heuristics; do not use them as scientific-quality,
+authenticity, or misconduct conclusions. Formal self-audit reports must use
+`integrity-schema.md` and `scripts/render_integrity_report.py`.
 
 The renderer accepts a JSON object with the fields below. Unknown fields are
 ignored; missing optional fields render as empty sections.

@@ -27,8 +27,8 @@ Bibliographic fields come from the paper or an authoritative publication record.
 ```json
 {
   "integrity": {
-    "overall_label": "未发现异常",
-    "headline": "数据与代码入口清楚，未发现数据真实性异常。",
+    "overall_label": "已核对范围内未发现可定位矛盾",
+    "headline": "数据与代码入口清楚；结论仅限已核对的公开材料。",
     "summary": "论文数据来源、样本计数、统计结果与公开资源入口可相互对应。",
     "checks": [
       {
@@ -37,7 +37,7 @@ Bibliographic fields come from the paper or an authoritative publication record.
         "status": "符合",
         "status_class": "pass",
         "evidence": "PDF p.2–4",
-        "note": "来源、样本量与计数口径可在原文定位，未见加总矛盾。"
+        "note": "来源、样本量与计数口径可在原文定位，已核对范围内未见加总矛盾。"
       }
     ],
     "resources": [
@@ -58,6 +58,8 @@ Bibliographic fields come from the paper or an authoritative publication record.
 ```
 
 ## Check Status Vocabulary
+
+Labels describe only the supplied materials. They are not authenticity findings or misconduct determinations.
 
 - `符合` / `pass`
 - `已核对` / `pass`

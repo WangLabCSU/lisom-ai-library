@@ -1,13 +1,20 @@
-# Scientific Paper Data-Audit Framework
+# Scientific Paper Data-Audit Framework (Legacy)
 
 ## Purpose
 
-This rubric evaluates whether a paper's data claims can be understood, traced, and
-reconstructed. It is designed for an AI-assisted first-pass review. It does not
-replace raw-data forensics, image-forensics specialists, institutional review, or
-statistical consultancy.
+This legacy rubric evaluates whether a paper's data claims can be understood,
+traced, and reconstructed. It is retained only for the legacy journal-review
+renderer. Do not use its weighted scores for research-integrity conclusions,
+funding, promotion, degree review, misconduct allegations, or journal decisions.
+It does not replace raw-data forensics, image-forensics specialists,
+institutional review, or statistical consultancy. For the formal non-scoring
+mode, use `SKILL.md` and `integrity-schema.md` instead.
 
-## Scoring Model
+## Legacy Scoring Model (Not Scientifically Validated)
+
+The weights and thresholds below are editorial heuristics, not a validated
+scientific instrument. They must not be interpreted as probabilities,
+authenticity scores, or evidence of misconduct.
 
 | Dimension | Weight | Core question |
 |---|---:|---|

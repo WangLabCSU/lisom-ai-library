@@ -12,6 +12,68 @@ SPEC.loader.exec_module(audit_public)
 
 
 class PublicReleaseTests(unittest.TestCase):
+    def test_scientific_use_guide_is_linked_and_defines_validation_boundary(self):
+        guide = (ROOT / "docs" / "SCIENTIFIC_USE.md").read_text()
+        self.assertIn("不表示科学准确性已经基准验证", guide)
+        self.assertIn("Cochrane RoB 2", guide)
+        self.assertIn("P 值不衡量效应大小", guide)
+        self.assertIn("docs/SCIENTIFIC_USE.md", (ROOT / "README.md").read_text())
+
+    def test_integrity_template_uses_bounded_conclusion(self):
+        template = (ROOT / "skills" / "scientific-paper-audit" / "assets" / "integrity_report.html").read_text()
+        self.assertIn("不构成数据真实性证明或学术不端认定", template)
+        self.assertIn("{{ r.integrity.summary }}", template)
+        self.assertNotIn("未发现虚构数据集", template)
+        self.assertNotIn("未发现数据来源、样本计数", template)
+        self.assertNotIn("未发现论文造假、数据造假", template)
+
+    def test_scientific_skill_is_self_contained_and_legacy_score_is_labeled(self):
+        skill = (ROOT / "skills" / "scientific-paper-audit" / "SKILL.md").read_text()
+        legacy = (ROOT / "skills" / "scientific-paper-audit" / "assets" / "report.html").read_text()
+        self.assertNotIn("`docs/SCIENTIFIC_USE.md`", skill)
+        self.assertIn("requires independent human review", skill)
+        self.assertIn("未经验证的编辑启发式", legacy)
+
+    def test_integrity_renderer_does_not_invent_a_positive_conclusion(self):
+        try:
+            import jinja2
+        except ImportError:
+            self.skipTest("jinja2 is an optional document dependency")
+        assets = ROOT / "skills" / "scientific-paper-audit" / "assets"
+        environment = jinja2.Environment(
+            loader=jinja2.FileSystemLoader(assets),
+            autoescape=jinja2.select_autoescape(["html", "xml"]),
+        )
+        report = {
+            "title_cn": "测试",
+            "title_en": "Test",
+            "review_date": "2026-12-17",
+            "boundary": "测试范围",
+            "report_id": "test",
+            "integrity": {
+                "overall_label": "发现矛盾，需要复核",
+                "headline": "发现可定位矛盾",
+                "summary": "第 3 页样本量与表 1 不一致，需要作者解释。",
+                "checks": [{
+                    "item": "样本量",
+                    "check": "正文与表格",
+                    "status": "不一致",
+                    "status_class": "warn",
+                    "evidence": "第 3 页",
+                    "note": "需要复核",
+                }],
+            },
+        }
+        rendered = environment.get_template("integrity_report.html").render(r=report, css="")
+        self.assertIn("发现可定位矛盾", rendered)
+        self.assertIn("第 3 页样本量与表 1 不一致", rendered)
+        for invented_conclusion in (
+            "未发现数据来源、样本计数",
+            "未发现虚构数据集",
+            "所列数据来源、样本计数、统计结果和公开资源入口可相互对应",
+        ):
+            self.assertNotIn(invented_conclusion, rendered)
+
     def test_public_tree_passes_audit(self):
         result = audit_public.audit()
         self.assertTrue(result["ok"], result["errors"])
