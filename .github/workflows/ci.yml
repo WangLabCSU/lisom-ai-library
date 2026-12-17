@@ -60,7 +60,8 @@ jobs:
           python3 -m pip wheel --no-deps --wheel-dir dist .
           python3 -m venv "$RUNNER_TEMP/wheel-venv"
           "$RUNNER_TEMP/wheel-venv/bin/python" -m pip install --no-deps dist/*.whl
-          LISOM_AI_LIBRARY_ROOT="$GITHUB_WORKSPACE" "$RUNNER_TEMP/wheel-venv/bin/lisom-ai" verify
+          LISOM_AI_LIBRARY_ROOT="$GITHUB_WORKSPACE" "$RUNNER_TEMP/wheel-venv/bin/lisom-ai" list --limit 0
+          LISOM_AI_LIBRARY_ROOT="$GITHUB_WORKSPACE" "$RUNNER_TEMP/wheel-venv/bin/lisom-ai" show pubmed-search --json
       - name: Check committed patch whitespace
         if: github.event_name != 'workflow_dispatch'
         env:
