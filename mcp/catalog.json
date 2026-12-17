@@ -27,15 +27,20 @@
       "installable": true,
       "transport": "stdio",
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "${LISOM_MCP_ROOT}"],
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@2.4.3", "${LISOM_MCP_ROOT}"],
       "url": null,
       "enabled": true,
-      "description": "Portable filesystem MCP template; the caller must explicitly select an allowed root.",
+      "description": "Pinned filesystem MCP template; requires Node.js >=24 and an explicitly selected allowed root.",
       "permissions": ["filesystem", "network", "process"],
       "required_env": ["LISOM_MCP_ROOT"],
       "env": {},
       "http_headers": {},
-      "upstream": "https://github.com/modelcontextprotocol/servers"
+      "upstream": "https://github.com/modelcontextprotocol/servers",
+      "upstream_path": "src/filesystem",
+      "package_version": "2.4.3",
+      "package_integrity": "sha512-g+5xMPY87CCmzLOiWkv5bL9P7cNLGrO51NErCtEGge7R4tsTqOlIWYUcYXV1SxfDdYpTLtqL2+SiWdrZXHlkVQ==",
+      "upstream_commit_status": "not-published-in-npm-metadata",
+      "license": "MIT"
     },
     {
       "name": "remote-http",

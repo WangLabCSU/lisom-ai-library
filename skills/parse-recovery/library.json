@@ -4,7 +4,7 @@
   "maturity": "experimental",
   "description": "Detect, prevent, and recover Claude Code sessions affected by repeated GLM tool-call parse failures.",
   "permissions": ["session-transcript-read", "process", "filesystem"],
-  "entrypoints": ["SKILL.md", "hooks/parse_fail_guard.sh", "scripts/install.sh", "scripts/uninstall.sh"],
+  "entrypoints": ["SKILL.md", "hooks/parse_fail_guard.sh", "scripts/manage_install.py", "scripts/install.sh", "scripts/uninstall.sh"],
   "python_dependencies": [],
   "external_requirements": ["Claude Code session transcript", "python3"],
   "license": "MIT",
@@ -22,7 +22,7 @@
     {
       "name": "claude-parse-guard-installer",
       "description": "Install the hook, recovery skill, and preventive CLAUDE.md block into an isolated Claude config directory.",
-      "entrypoints": ["scripts/install.sh"],
+      "entrypoints": ["scripts/manage_install.py", "scripts/install.sh"],
       "permissions": ["filesystem", "process"]
     }
   ]

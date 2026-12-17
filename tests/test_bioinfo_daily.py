@@ -93,6 +93,24 @@ class BioinfoDailyTests(unittest.TestCase):
         self.assertIn("非质量或创新性评价", summary)
         self.assertNotIn("亮点研究", summary)
 
+    def test_daily_output_does_not_label_journal_tier_or_importance(self):
+        module = load_script("pubmed_search.py")
+        article = {
+            "title": "A cancer study",
+            "abstract": "",
+            "journal": "Nature",
+            "categories": {"🧬 生物信息学"},
+            "category": "🧬 生物信息学",
+            "first_author": "Doe",
+            "year": "2026",
+            "pmid": "123",
+            "innovation_score": 100,
+        }
+        report = module.generate_daily_report([article], "2026/12/16")
+        for label in ("【顶刊】", "重要研究进展", "高影响力文献"):
+            self.assertNotIn(label, report)
+        self.assertIn("选定期刊文献", report)
+
 
 if __name__ == "__main__":
     unittest.main()

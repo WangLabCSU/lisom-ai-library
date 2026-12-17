@@ -210,6 +210,10 @@ lisom-ai install-mcp --module lisom-catalog --target ../lisom-ai-mcp.local.toml
 
 `filesystem`、`network`、`process`、`browser-process`、`ssh`、`compute`、`subagents` 等权限是边界提示，不是自动授权。访问集群、读取会话记录、启动浏览器或发送数据前，必须获得相应批准。
 
+`lisom-ai install` 会排除模块目录中的 `.env`、`.env.*`（保留 `.env.example`）、私钥文件、Python 缓存和 `.DS_Store`。如果需要凭据，请在安装后通过环境变量或目标环境的受控配置提供，不要把秘密放进模块目录。
+
+`parse-recovery` 的 `scripts/install.sh` 是显式修改 Claude 配置的例外工具：默认拒绝覆盖未托管文件，只有带所有权记录且文件未被修改时才允许重装或卸载。它与 `lisom-ai install` 的“只复制、不改现有配置”行为不同，启用前应阅读该模块 README 并隔离测试。
+
 ## 6. 排错
 
 | 现象 | 优先检查 |
@@ -224,3 +228,5 @@ lisom-ai install-mcp --module lisom-catalog --target ../lisom-ai-mcp.local.toml
 | 输出看似合理但不可靠 | 核对证据、页码、引用和模型幻觉；不要跳过人工复核 |
 
 仍无法解决时，按 [贡献指南](../CONTRIBUTING.md) 提交 Issue，并提供模块名、版本、脱敏命令、预期结果和实际结果。
+
+非 editable 安装的 wheel 只包含 CLI 包，不包含 `skills/`、`prompts/` 与 MCP 源码。若从仓库外运行 CLI，请克隆完整仓库并设置 `LISOM_AI_LIBRARY_ROOT`，或继续使用 editable 安装。

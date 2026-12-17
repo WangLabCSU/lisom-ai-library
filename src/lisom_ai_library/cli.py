@@ -32,6 +32,18 @@ def nonnegative_integer(value: str) -> int:
     return number
 
 
+def ignore_install_artifacts(directory: str, names: list[str]) -> set[str]:
+    ignored = {"__pycache__", ".DS_Store"}
+    for name in names:
+        if (Path(directory) / name).is_symlink():
+            ignored.add(name)
+        elif name in {".env", ".env.local", ".env.production"} or name.endswith((".pem", ".key")):
+            ignored.add(name)
+        elif name.startswith(".env.") and name != ".env.example":
+            ignored.add(name)
+    return ignored
+
+
 def command_list(args: argparse.Namespace) -> int:
     root = find_root()
     maintained = load_modules(root)
@@ -227,9 +239,9 @@ def command_install_mcp(args: argparse.Namespace) -> int:
     if target.exists() or target.is_symlink():
         print(f"Refusing to overwrite: {target}", file=sys.stderr)
         return 1
-    target.parent.mkdir(parents=True, exist_ok=True)
     created = False
     try:
+        target.parent.mkdir(parents=True, exist_ok=True)
         with target.open("x", encoding="utf-8") as handle:
             created = True
             handle.write(rendered)
@@ -278,15 +290,31 @@ def command_install(args: argparse.Namespace) -> int:
             return 1
         seen.add(destination)
         installations.append((module, destination))
-    target.mkdir(parents=True, exist_ok=True)
     installed = []
     for module, destination in installations:
+        created_destination = False
         try:
-            shutil.copytree(root / module["path"], destination)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.mkdir()
+            created_destination = True
+            shutil.copytree(
+                root / module["path"],
+                destination,
+                dirs_exist_ok=True,
+                ignore=ignore_install_artifacts,
+            )
+        except FileExistsError:
+            print(f"Refusing to overwrite: {destination}", file=sys.stderr)
+            if created_destination:
+                shutil.rmtree(destination, ignore_errors=True)
+            for partial in installed:
+                shutil.rmtree(partial, ignore_errors=True)
+            return 1
         except OSError:
-            for partial in [destination, *installed]:
-                if partial.exists():
-                    shutil.rmtree(partial)
+            if created_destination:
+                shutil.rmtree(destination, ignore_errors=True)
+            for partial in installed:
+                shutil.rmtree(partial, ignore_errors=True)
             print("Installation failed; created module directories were rolled back", file=sys.stderr)
             return 1
         installed.append(destination)

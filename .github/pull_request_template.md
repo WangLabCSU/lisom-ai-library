@@ -6,6 +6,7 @@ Describe the capability or fix and the module(s) affected.
 
 - [ ] `python3 -m unittest discover -s tests -v`
 - [ ] `lisom-ai verify`
+- [ ] `python3 scripts/validate_repo.py`
 - [ ] `python3 scripts/audit_public.py`
 - [ ] `git diff --check`
 

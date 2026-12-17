@@ -17,5 +17,6 @@
 - 第三方模块保留原始许可证、版权、来源、固定提交和修改说明。
 - 新增模块必须提供 `library.json`、独立入口、许可证和测试。
 - 安装不得覆盖已有目录，不得修改用户现有 agent 或 MCP 配置。
+- `parse-recovery/scripts/install.sh` 是显式配置管理例外，必须使用所有权记录并拒绝覆盖未托管或已修改文件。
 - Workflow 模板不得自动执行；外部服务测试不得依赖真实凭据。
 - 变更后运行 `python3 -m unittest discover -s tests -v`、`PYTHONPATH=src python3 -m lisom_ai_library verify` 和 `python3 scripts/audit_public.py`。

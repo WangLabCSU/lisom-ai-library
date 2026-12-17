@@ -5,8 +5,8 @@
 ## 功能特点
 
 - 🔍 **自动搜索**: 使用 PubMed API 搜索前一天新增文献（限定 cancer 相关）
-- 📊 **高影响力筛选**: 仅筛选 CNS 及 Nature Index 期刊
-- 🎯 **精准分类**: 生物信息学、肿瘤免疫、单细胞测序、空间转录组、临床进展
+- 📊 **期刊筛选**: 按脚本内明确列出的期刊名称精确筛选，不代表研究质量
+- 🎯 **主题分类**: 用关键词辅助归类生物信息学、肿瘤免疫、单细胞测序、空间转录组、临床进展，结果需人工核对
 - 💡 **中文亮点**: 每篇文献 30 字左右中文亮点介绍
 - 📝 **智能摘要**: 日报抬头自动生成精选文章 summary
 - 🧭 **阅读线索**: 按标题/摘要关键词提示值得人工阅读的主题线索，不评价科学创新性
@@ -16,16 +16,13 @@
 ### 1. 安装到 OpenClaw
 
 ```bash
-# 克隆仓库
-git clone https://github.com/WangLabCSU/bioinfo-daily-skill.git
-
-# 复制到 OpenClaw skills 目录
-cp -r bioinfo-daily-skill ~/.openclaw/workspace/skills/bioinfo-daily
+# 从 lisom-ai-library 检出目录安装
+PYTHONPATH=src python3 -m lisom_ai_library install --module bioinfo-daily --target ~/.openclaw/workspace/skills
 ```
 
 ### 2. 配置 PubMed API（重要）
 
-**注意：API Key 不应硬编码在代码中，请使用环境变量配置**
+**注意：凭据不应硬编码。NCBI API key 可选；提供正式 key 可获得更高配额。**
 
 #### 方式 1：OpenClaw 配置文件（推荐）
 
@@ -49,7 +46,7 @@ export NCBI_API_KEY="your_api_key"
 
 #### 方式 3：.env 文件
 
-在项目目录创建 `.env` 文件：
+在 `bioinfo-daily/` Skill 根目录创建 `.env` 文件（脚本只读取该位置）：
 
 ```
 NCBI_EMAIL=your@email.com
@@ -61,6 +58,8 @@ NCBI_API_KEY=your_api_key
 **获取 API Key**: https://ncbiinsights.ncbi.nlm.nih.gov/2017/11/02/new-api-keys-for-the-e-utilities/
 
 ### 3. 设置定时任务
+
+以下命令需要已安装并配置 OpenClaw；脚本本身只生成本地文件，不自动发送到飞书。
 
 ```bash
 openclaw cron add \
@@ -89,7 +88,7 @@ openclaw cron list
 
 - **PubMed API**: https://eutils.ncbi.nlm.nih.gov/entrez/eutils
 - **搜索范围**: Cancer 相关的生物信息学、肿瘤免疫、单细胞测序、空间转录组、临床进展
-- **期刊筛选**: CNS 主刊及子刊、Nature Index 期刊、其他高影响力期刊
+- **期刊筛选**: CNS 主刊及子刊、Nature Index 期刊、其他明确列出的期刊；不代表研究质量
 
 ## 输出格式
 
@@ -113,9 +112,9 @@ bioinfo-daily/
 
 ## 配置说明
 
-### 高影响力期刊列表
+### 选定期刊名单
 
-脚本内置 50+ 高影响力期刊，包括：
+脚本内置 50+ 选定期刊，包括：
 - **CNS 主刊**: Nature, Science, Cell
 - **Nature 子刊**: Nature Medicine, Nature Genetics, Nature Biotechnology 等
 - **Science 子刊**: Science Translational Medicine, Science Immunology 等
@@ -138,7 +137,7 @@ SEARCH_TOPICS = [
 
 脚本会按期刊名称和标题/摘要关键词生成一个内部排序分值，用于选择阅读线索。该分值没有经过科学验证，**不是创新性、研究质量、证据强度或临床价值评分**，也不应用于论文、基金或人才评价。
 
-- 期刊名称只用于筛选，不代表研究质量。
+- 期刊名称只用于缩小检索范围，不代表研究质量；不匹配的期刊不会被收录。
 - `novel`、`breakthrough` 等词是作者措辞，不是创新性证据。
 - 技术词频不能证明方法先进或结论可靠。
 
@@ -160,9 +159,14 @@ MIT License - 详见 [LICENSE](LICENSE) 文件
 - 如需限制网络访问，请在隔离环境中运行
 
 ### 飞书自动发布
-- `generate_daily.sh` 包含飞书文档创建步骤
-- 需要配置飞书 API 凭证才能自动上传到飞书
-- 如未配置凭证，脚本会生成文件供手动上传
+- `generate_daily.sh` 只生成本地文本和 Markdown 文件
+- 当前实现不调用飞书 API；发布需由外部工具或人工完成
+
+### 运行要求与输出
+
+- Python 3.11+ 和 `requests`。
+- PubMed 脚本需要 `network` 与 `filesystem` 权限；输出写入 `/tmp/bioinfo_daily_*.txt`、`/tmp/bioinfo_daily_*.md` 或 `/tmp/bioinfo_raw_*.json`。
+- `topic-search` 还会启动 `openclaw` 进程，需 `process` 权限。
 
 ### .env 文件
 - 只放置 NCBI 相关凭证

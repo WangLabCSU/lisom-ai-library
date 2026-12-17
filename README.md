@@ -96,7 +96,10 @@ PYTHONPATH=src python3 -m lisom_ai_library list
 - 不提交真实凭据、患者数据、原始实验数据或本机绝对路径。
 - `experimental` 模块和所有 AI 生成结果都需要人工复核。
 - 模块成熟度描述工程和文档状态，不代表科学准确性或临床有效性已经验证。
+- 漏洞请按 [安全政策](SECURITY.md) 私下报告，不要在公开 Issue 中粘贴敏感数据。
 
 ## 当前边界
 
 本库不自动安装额外软件、不修改现有 agent/MCP 配置、不执行 Workflow。自包含资源分发包、定时自动更新和自动发布/tag 机制尚未提供。
+
+非 editable 安装只安装 CLI 包，不包含 `skills/`、`prompts/` 与 MCP 源码。使用 CLI 前需通过克隆仓库或 `LISOM_AI_LIBRARY_ROOT` 提供完整库目录；不要把 wheel 当作自包含资源包。

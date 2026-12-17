@@ -41,7 +41,7 @@ Issue 应说明：任务场景、现有模块为何不够、预期输入输出�
 
 | 贡献类型 | 存放位置 | 最低要求 |
 |---|---|---|
-| 完整任务工作流 | `skills/<name>/` | `SKILL.md`、`library.json`、许可证、使用说明、测试 |
+| 完整任务工作流 | `skills/<name>/` | `SKILL.md`、`library.json`、许可证、测试；完整 `SKILL.md` 可作为使用说明 |
 | Skill 内独立入口 | 父 Skill 的 `library.json.components` | 独立名称、入口、描述、权限和测试 |
 | 提示词模板 | `prompts/<name>/` | `prompt.md`、清单、变量说明、许可证、测试 |
 | Agent 角色 | `prompts/<name>/` | `AGENT.md`、职责、权限、输出契约、测试 |
@@ -85,8 +85,8 @@ lisom-ai list --query <关键词>
 
 ```text
 skills/my-task/
-├── SKILL.md
-├── README.md
+├── SKILL.md          # 包含安装、调用、输入输出和不适用场景时，可代替 README
+├── README.md         # 可选：较长示例或运维说明
 ├── library.json
 └── LICENSE
 ```

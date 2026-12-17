@@ -18,6 +18,7 @@
     "scope": "Pure prompt/reference skill; no executable code, network access, or project-specific dependencies.",
     "adaptations": [
       "Added MIT frontmatter metadata and the upstream LICENSE.",
+      "Documented that upstream Skill frontmatter version 1.0.0 differs from library manifest version 0.1.0.",
       "Corrected three reference paths absent from the pinned upstream directory to the equivalent bundled evidence-family, methodological-quality, and validation-depth modules."
     ]
   },

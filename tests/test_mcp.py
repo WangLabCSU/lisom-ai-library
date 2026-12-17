@@ -157,6 +157,13 @@ class MCPTests(unittest.TestCase):
         self.assertEqual(responses[0]["result"]["protocolVersion"], "2024-11-05")
         self.assertEqual(responses[1]["result"]["protocolVersion"], "2024-11-05")
 
+    def test_invalid_utf8_and_truncated_framing_do_not_crash(self):
+        for payload in (b"\xff\n", b"Content-Length: 1\r\n\r\n\xff", b"Content-Length: 10\r\n\r\n{}"):
+            with self.subTest(payload=payload):
+                output = io.StringIO()
+                self.assertEqual(server.serve(io.BytesIO(payload), output, ROOT), 0)
+                self.assertIn("error", output.getvalue())
+
     def test_show_tool_resolves_exact_catalog_key(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

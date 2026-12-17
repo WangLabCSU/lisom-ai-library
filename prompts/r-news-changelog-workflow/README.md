@@ -30,9 +30,9 @@ modified automatically.
 The workflow sends commit metadata and diff statistics to an external API. Do not
 enable it where that metadata is confidential or where provider use is not
 approved. The request excludes source file contents, but commit subjects can
-still contain sensitive information. Pin third-party actions to reviewed commit
-SHAs before production use. `workflow.yml` is a template: the library installer
-copies it as an inert file and never enables it.
+still contain sensitive information. Third-party actions are pinned to reviewed
+commit SHAs; re-review those pins before production use. `workflow.yml` is a
+template: the library installer copies it as an inert file and never enables it.
 
 ## License and provenance
 

@@ -15,6 +15,7 @@ ENV_PLACEHOLDER = re.compile(r"\$\{([A-Z_][A-Z0-9_]*)\}")
 ENV_NAME_PATTERN = re.compile(r"[A-Z_][A-Z0-9_]*")
 LOCAL_ABSOLUTE_PATH = re.compile(r"(?:^|[\s\"'=])/(?:Users|home|Applications|tmp)/")
 COMPONENT_KINDS = {"skill", "component", "mcp", "agent", "prompt", "workflow", "notebook"}
+MATURITY_VALUES = {"experimental", "usable-with-dependencies", "usable", "stable", "configuration-only", "reference-only"}
 
 
 def find_root(start: Path | None = None) -> Path:
@@ -34,7 +35,15 @@ def load_modules(root: Path | None = None) -> list[dict]:
     root = find_root() if root is None else root
     modules = []
     for manifest_path in sorted((root / "skills").glob("*/library.json")):
-        module = json.loads(manifest_path.read_text())
+        try:
+            module = json.loads(manifest_path.read_text())
+        except (json.JSONDecodeError, UnicodeError) as error:
+            raise ValueError(f"Invalid module JSON in {manifest_path}: {error}") from error
+        if not isinstance(module, dict):
+            raise ValueError(f"Module manifest must be an object: {manifest_path}")
+        components = module.get("components", [])
+        if not isinstance(components, list) or not all(isinstance(component, dict) for component in components):
+            raise ValueError(f"Module components must be an array of objects: {manifest_path}")
         module["manifest"] = str(manifest_path.relative_to(root))
         module["path"] = str(manifest_path.parent.relative_to(root))
         module["kind"] = "skill"
@@ -64,7 +73,12 @@ def load_modules(root: Path | None = None) -> list[dict]:
             for component in module.get("components", [])
         ]
     for manifest_path in sorted((root / "prompts").glob("*/library.json")):
-        module = json.loads(manifest_path.read_text())
+        try:
+            module = json.loads(manifest_path.read_text())
+        except (json.JSONDecodeError, UnicodeError) as error:
+            raise ValueError(f"Invalid module JSON in {manifest_path}: {error}") from error
+        if not isinstance(module, dict):
+            raise ValueError(f"Module manifest must be an object: {manifest_path}")
         module["manifest"] = str(manifest_path.relative_to(root))
         module["path"] = str(manifest_path.parent.relative_to(root))
         module.setdefault("kind", "prompt")
@@ -73,7 +87,18 @@ def load_modules(root: Path | None = None) -> list[dict]:
         modules.append(module)
     mcp_path = root / "mcp" / "catalog.json"
     if mcp_path.exists():
-        for server in json.loads(mcp_path.read_text()).get("servers", []):
+        try:
+            mcp_catalog = json.loads(mcp_path.read_text())
+        except (json.JSONDecodeError, UnicodeError) as error:
+            raise ValueError(f"Invalid MCP catalog JSON in {mcp_path}: {error}") from error
+        if not isinstance(mcp_catalog, dict) or not isinstance(mcp_catalog.get("servers", []), list) or not all(
+            isinstance(server, dict) for server in mcp_catalog.get("servers", [])
+        ):
+            raise ValueError("mcp/catalog.json must contain an object with a servers array")
+        for server in mcp_catalog.get("servers", []):
+            for field in ("name", "transport"):
+                if not isinstance(server.get(field), str) or not server[field]:
+                    raise ValueError(f"MCP catalog entry requires non-empty {field}")
             management = server.get("management", "managed")
             installable = server.get("installable", management == "managed")
             modules.append(
@@ -113,18 +138,34 @@ def load_catalog_components(root: Path | None = None) -> list[dict]:
     catalog_path = root / "catalog" / "ai_components.json"
     if not catalog_path.exists():
         return []
+    try:
+        items = json.loads(catalog_path.read_text())
+    except (json.JSONDecodeError, UnicodeError) as error:
+        raise ValueError(f"Invalid catalog JSON in {catalog_path}: {error}") from error
+    if not isinstance(items, list):
+        raise ValueError("catalog/ai_components.json must contain a JSON array")
     components = []
-    for item in json.loads(catalog_path.read_text()):
+    for index, item in enumerate(items):
+        if not isinstance(item, dict):
+            raise ValueError(f"catalog/ai_components.json item {index} must be an object")
         kind = item.get("type")
         if kind not in COMPONENT_KINDS:
-            continue
-        path = Path(item.get("path", ""))
+            raise ValueError(f"catalog/ai_components.json item {index} has invalid type: {kind!r}")
+        path_value = item.get("path")
+        if not isinstance(path_value, str) or not path_value:
+            raise ValueError(f"catalog/ai_components.json item {index} path must be non-empty text")
+        path = Path(path_value)
         if kind == "skill":
             name = path.parent.name
         elif path.name in {"AGENTS.md", "CLAUDE.md"}:
-            name = item.get("repository", "catalog").rsplit("/", 1)[-1]
+            repository = item.get("repository")
+            if not isinstance(repository, str) or not repository.strip():
+                raise ValueError(f"catalog/ai_components.json item {index} repository must be non-empty text")
+            name = repository.rsplit("/", 1)[-1]
         else:
             name = path.stem
+        if not name:
+            raise ValueError(f"catalog/ai_components.json item {index} has an empty name")
         components.append(
             {
                 **item,
@@ -148,6 +189,8 @@ def is_safe_relative_path(value: object) -> bool:
 
 def validate_module(module: dict, root: Path) -> list[str]:
     errors = []
+    if not isinstance(module, dict):
+        return ["module must be an object"]
     missing = REQUIRED_FIELDS - module.keys()
     if missing:
         errors.append(f"{module.get('name', 'unknown')}: missing {sorted(missing)}")
@@ -155,6 +198,19 @@ def validate_module(module: dict, root: Path) -> list[str]:
     if module["kind"] == "mcp":
         return validate_mcp_module(module)
     name = module["name"]
+    if module.get("kind") not in {"skill", "component", "prompt", "workflow", "agent"}:
+        errors.append(f"{name}: unsupported module kind {module.get('kind')!r}")
+    if not isinstance(module.get("maturity"), str) or module["maturity"] not in MATURITY_VALUES:
+        errors.append(f"{name}: invalid maturity {module.get('maturity')!r}")
+    for field in ("python_dependencies", "external_requirements", "optional_external_requirements"):
+        value = module.get(field, [])
+        if not isinstance(value, list) or not all(isinstance(item, str) and item.strip() for item in value):
+            errors.append(f"{name}: {field} must be a string list")
+    if "license" in module and (not isinstance(module["license"], str) or not module["license"].strip()):
+        errors.append(f"{name}: license must be non-empty text")
+    if module["kind"] == "component":
+        if not isinstance(module.get("parent"), str) or not NAME_PATTERN.fullmatch(module["parent"]):
+            errors.append(f"{name}: component parent must be a valid module name")
     if not isinstance(name, str) or not NAME_PATTERN.fullmatch(name):
         errors.append(f"Invalid module name: {name!r}")
     if not isinstance(module["version"], str) or not VERSION_PATTERN.fullmatch(module["version"]):
@@ -170,14 +226,31 @@ def validate_module(module: dict, root: Path) -> list[str]:
         errors.append(f"{name}: entrypoints must be safe relative paths")
         return errors
     if module["kind"] in {"skill", "component", "prompt", "workflow", "agent"}:
-        skill_dir = root / module["path"]
         if not is_safe_relative_path(module["path"]):
             errors.append(f"{name}: path must be a safe relative path")
             return errors
+        skill_dir = root / module["path"]
         if module["kind"] in {"skill", "component"} and not (skill_dir / "SKILL.md").is_file():
             errors.append(f"{module['name']}: SKILL.md missing")
+        try:
+            resolved_dir = skill_dir.resolve()
+            resolved_dir.relative_to(root.resolve())
+        except (OSError, ValueError):
+            errors.append(f"{name}: module path must stay inside the library root")
+            return errors
+        if any(parent.is_symlink() for parent in (skill_dir, *skill_dir.parents) if parent.is_relative_to(root)):
+            errors.append(f"{name}: module path must not be a symlink")
+            return errors
         for entrypoint in module["entrypoints"]:
             entrypoint_path = skill_dir / entrypoint
+            if entrypoint_path.is_symlink() or any(parent.is_symlink() for parent in entrypoint_path.parents if parent != skill_dir and parent.is_relative_to(skill_dir)):
+                errors.append(f"{name}: entrypoint must not traverse a symlink: {entrypoint}")
+                continue
+            try:
+                entrypoint_path.resolve().relative_to(resolved_dir)
+            except (OSError, ValueError):
+                errors.append(f"{name}: entrypoint must stay inside the module directory: {entrypoint}")
+                continue
             if not entrypoint_path.is_file():
                 errors.append(f"{name}: entrypoint missing: {entrypoint}")
             elif entrypoint_path.suffix == ".py":

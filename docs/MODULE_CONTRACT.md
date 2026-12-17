@@ -32,6 +32,19 @@
 - `lisom-catalog` MCP 实现 MCP 2024-11-05 的初始化、工具列表与只读调用；传输支持换行 JSON 和标准 `Content-Length` framing。
 - MCP 配置不得包含真实令牌；凭据使用环境变量占位，安装只写新目标文件。
 
+## 外部参考目录
+
+`catalog/ai_components.json` 当前为空。若未来登记外部参考项，每项应包含：
+
+- `key`：稳定且唯一的目录 key。
+- `repository`：上游 `owner/repo`。
+- `type`：本契约支持的能力类型。
+- `path`：上游仓库内的相对路径。
+- `url`：可公开访问的上游页面。
+- 可选 `version`、`maturity` 和说明字段。
+
+这些条目只用于发现，不表示已验证、可自动安装或获得再分发授权。`reference-only` 不是模块成熟度，也不是科学有效性声明。
+
 ## 权限类别
 
 `filesystem`、`network`、`process`、`browser-process`、`ssh`、`compute`、`subagents`。权限是运行边界提示，不是细粒度授权；实际执行仍由使用环境和用户授权控制。

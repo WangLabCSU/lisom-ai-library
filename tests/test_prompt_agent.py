@@ -76,7 +76,7 @@ class PromptAgentTests(unittest.TestCase):
     def test_workflow_is_review_only_and_has_no_push_step(self):
         text = (PROMPTS / "r-news-changelog-workflow" / "workflow.yml").read_text()
         self.assertIn("permissions:\n  contents: read", text)
-        self.assertIn("actions/upload-artifact@v4", text)
+        self.assertIn("actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02", text)
         self.assertNotIn("git push", text)
         self.assertNotIn("DEEPSEEK_API_KEY", text)
         self.assertIn("REVIEWED_MODEL_NAME", text)

@@ -40,7 +40,7 @@ SEARCH_TOPICS = [
     ("(cancer[Title/Abstract] OR tumor[Title/Abstract]) AND (clinical[Title/Abstract] OR therapeutic[Title/Abstract] OR treatment[Title/Abstract] OR trial[Title/Abstract])", "临床治疗相关"),
 ]
 
-# 高影响力期刊列表
+# 选定期刊名单
 HIGH_IMPACT_JOURNALS = {
     "Nature", "Science", "Cell", "Nature Medicine", "Nature Genetics",
     "Nature Biotechnology", "Nature Immunology", "Nature Cancer", "Nature Communications",
@@ -58,13 +58,13 @@ def get_yesterday_date() -> str:
     yesterday = datetime.now() - timedelta(days=1)
     return yesterday.strftime("%Y/%m/%d")
 
-def search_pubmed(query: str, date: str, max_results: int = 100) -> List[str]:
+def search_pubmed(query: str, date: str, max_results: int = 100, *, raise_on_error: bool = False) -> List[str]:
     date_query = f"({query}) AND ({date}[PDAT])"
     search_url = f"{BASE_URL}/esearch.fcgi"
     params = {
         "db": "pubmed", "term": date_query, "retmax": max_results,
         "retmode": "json", "sort": "date",
-        "email": NCBI_EMAIL, "api_key": NCBI_API_KEY,
+        "email": NCBI_EMAIL, **({"api_key": NCBI_API_KEY} if NCBI_API_KEY else {}),
     }
     try:
         response = requests.get(search_url, params=params, timeout=30)
@@ -73,16 +73,18 @@ def search_pubmed(query: str, date: str, max_results: int = 100) -> List[str]:
         return data.get("esearchresult", {}).get("idlist", [])
     except Exception as e:
         print(f"搜索失败: {type(e).__name__}")
+        if raise_on_error:
+            raise RuntimeError(f"PubMed search failed: {type(e).__name__}") from None
         return []
 
-def fetch_article_details(pmids: List[str]) -> List[Dict]:
+def fetch_article_details(pmids: List[str], *, raise_on_error: bool = False) -> List[Dict]:
     if not pmids:
         return []
 
     fetch_url = f"{BASE_URL}/efetch.fcgi"
     params = {
         "db": "pubmed", "id": ",".join(pmids),
-        "retmode": "xml", "email": NCBI_EMAIL, "api_key": NCBI_API_KEY,
+        "retmode": "xml", "email": NCBI_EMAIL, **({"api_key": NCBI_API_KEY} if NCBI_API_KEY else {}),
     }
 
     try:
@@ -121,23 +123,30 @@ def fetch_article_details(pmids: List[str]) -> List[Dict]:
         return articles
     except Exception as e:
         print(f"获取详情失败: {type(e).__name__}")
+        if raise_on_error:
+            raise RuntimeError(f"PubMed detail fetch failed: {type(e).__name__}") from None
         return []
 
 def filter_high_impact(articles: List[Dict]) -> List[Dict]:
     filtered = []
+    aliases = {
+        "proc natl acad sci u s a": "pnas",
+        "proceedings of the national academy of sciences": "pnas",
+    }
+    allowed = {journal.casefold() for journal in HIGH_IMPACT_JOURNALS}
+
+    def normalized_journal(journal: str) -> str:
+        normalized = " ".join(journal.casefold().replace(":", " ").split())
+        return aliases.get(normalized, normalized)
+
     for article in articles:
         journal = article.get("journal", "")
-        for tier in HIGH_IMPACT_JOURNALS:
-            if tier.lower() in journal.lower():
-                article["journal_tier"] = "High Impact"
-                filtered.append(article)
-                break
+        if normalized_journal(journal) in allowed:
+            article["journal_tier"] = "Selected Journal"
+            filtered.append(article)
     return filtered
 
 def main():
-    if not NCBI_API_KEY:
-        print("❌ 错误: 未设置 NCBI_API_KEY 环境变量")
-        return 1
     print("🔬 正在获取PubMed文献数据...\n")
 
     yesterday = get_yesterday_date()
@@ -147,14 +156,17 @@ def main():
 
     for query, topic in SEARCH_TOPICS:
         print(f"搜索: {topic}...")
-        pmids = search_pubmed(query, yesterday, max_results=50)
-        if pmids:
-            articles = fetch_article_details(pmids)
-            filtered = filter_high_impact(articles)
-            for art in filtered:
-                art["search_source"] = topic
-            all_articles.extend(filtered)
-            print(f"  ✓ {len(filtered)} 篇高影响力文献")
+        try:
+            pmids = search_pubmed(query, yesterday, max_results=50, raise_on_error=True)
+            articles = fetch_article_details(pmids, raise_on_error=True) if pmids else []
+        except RuntimeError as error:
+            print(f"  ✗ {error}")
+            return 1
+        filtered = filter_high_impact(articles)
+        for art in filtered:
+            art["search_source"] = topic
+        all_articles.extend(filtered)
+        print(f"  ✓ {len(filtered)} 篇选定期刊文献")
         import time
         time.sleep(0.5)
 
@@ -162,7 +174,7 @@ def main():
     unique = {a["pmid"]: a for a in all_articles}
     articles = list(unique.values())
 
-    print(f"\n📊 总计: {len(articles)} 篇高影响力文献\n")
+    print(f"\n📊 总计: {len(articles)} 篇选定期刊文献\n")
 
     # 保存原始数据（JSON格式，供AI分析）
     import json

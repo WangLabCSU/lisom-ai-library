@@ -21,6 +21,7 @@ FORBIDDEN_FILES = {"repositories.json", "ai_repositories.json", "assets.jsonl", 
 
 def audit() -> dict:
     errors = []
+    files_checked = 0
     manifests = [ROOT / "pyproject.toml", *sorted((ROOT / "skills").glob("*/library.json")), *sorted((ROOT / "prompts").glob("*/library.json"))]
     for relative in ("LICENSE", "NOTICE"):
         if not (ROOT / relative).is_file():
@@ -48,6 +49,7 @@ def audit() -> dict:
         if not path.is_file() or any(part in SKIP_PARTS for part in path.relative_to(ROOT).parts):
             continue
         relative = path.relative_to(ROOT)
+        files_checked += 1
         if path.name in FORBIDDEN_FILES:
             errors.append(f"forbidden inventory file: {relative}")
             continue
@@ -60,7 +62,7 @@ def audit() -> dict:
         for label, pattern in SENSITIVE_PATTERNS.items():
             if pattern.search(text):
                 errors.append(f"{relative}: sensitive pattern {label}")
-    return {"ok": not errors, "files_checked": len(manifests), "errors": sorted(set(errors))}
+    return {"ok": not errors, "files_checked": files_checked, "errors": sorted(set(errors))}
 
 
 if __name__ == "__main__":

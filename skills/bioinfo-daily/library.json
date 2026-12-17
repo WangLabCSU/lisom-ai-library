@@ -6,30 +6,41 @@
   "permissions": ["network", "filesystem"],
   "entrypoints": ["SKILL.md"],
   "python_dependencies": ["requests"],
-  "external_requirements": ["NCBI_EMAIL", "NCBI_API_KEY"],
+  "external_requirements": ["NCBI_EMAIL"],
   "license": "MIT",
   "upstream": "https://github.com/WangLabCSU/bioinfo-daily-skill",
   "upstream_commit": "68b94e817492a2b851474e1010f764f5af43cf17",
   "upstream_path": ".",
+  "curation": {
+    "status": "reviewed",
+    "reviewed_on": "2026-12-17",
+    "adaptations": [
+      "Corrected Python requirement to >=3.11 in package metadata and documentation.",
+      "Made NCBI_API_KEY optional and omitted empty credentials from requests.",
+      "Replaced journal substring matching with normalized exact-name matching.",
+      "Added fail-fast handling for PubMed request errors so network failures are not reported as empty results.",
+      "Corrected component filesystem permissions and documented local-only output behavior."
+    ]
+  },
   "update_policy": "review-pubmed-queries-and-output",
   "components": [
     {
       "name": "pubmed-search",
-      "description": "Search high-impact journals for one day of bioinformatics and oncology literature.",
+      "description": "Search selected journals for one day of bioinformatics and oncology literature.",
       "entrypoints": ["scripts/pubmed_search.py"],
-      "permissions": ["network"]
+      "permissions": ["network", "filesystem"]
     },
     {
       "name": "pubmed-fetch",
       "description": "Fetch broad cancer research records for downstream AI classification.",
       "entrypoints": ["scripts/pubmed_fetch.py"],
-      "permissions": ["network"]
+      "permissions": ["network", "filesystem"]
     },
     {
       "name": "topic-search",
       "description": "Run focused bioinformatics topic searches through the optional OpenClaw CLI.",
       "entrypoints": ["scripts/search_bioinfo.py"],
-      "permissions": ["network", "process"],
+      "permissions": ["network", "process", "filesystem"],
       "optional_external_requirements": ["openclaw CLI"]
     }
   ]

@@ -187,9 +187,8 @@ class RegistryTests(unittest.TestCase):
             target = Path(directory) / "skills"
             calls = []
 
-            def fail_second(source, destination):
+            def fail_second(source, destination, *args, **kwargs):
                 calls.append(destination)
-                destination.mkdir(parents=True)
                 (destination / "partial.txt").write_text("partial")
                 if len(calls) == 2:
                     raise OSError("simulated copy failure")
@@ -201,6 +200,168 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertFalse((target / "bioinfo-daily").exists())
             self.assertFalse((target / "pancan-cnsig-team").exists())
+
+    def test_manifest_field_types_and_maturity_are_validated(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            skill = root / "skills" / "demo"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text("---\nname: demo\ndescription: Demo\n---\n")
+            module = {
+                "name": "demo", "version": "0.1.0", "maturity": "experimental",
+                "description": "Demo", "permissions": [], "entrypoints": ["SKILL.md"],
+                "path": "skills/demo", "kind": "skill",
+            }
+            self.assertEqual(validate_module(module, root), [])
+            for field, value in (
+                ("maturity", "nonsense"),
+                ("python_dependencies", None),
+                ("external_requirements", "browser"),
+                ("optional_external_requirements", [1]),
+                ("license", None),
+            ):
+                with self.subTest(field=field):
+                    self.assertTrue(validate_module({**module, field: value}, root))
+
+    def test_component_parent_is_required(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            skill = root / "skills" / "demo"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text("Demo")
+            component = {
+                "name": "runner", "version": "0.1.0", "maturity": "experimental",
+                "description": "Run", "permissions": [], "entrypoints": ["SKILL.md"],
+                "path": "skills/demo", "kind": "component",
+            }
+            self.assertTrue(any("parent" in error for error in validate_module(component, root)))
+
+    def test_symlink_module_and_entrypoint_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "skills").mkdir()
+            outside = root / "outside"
+            outside.mkdir()
+            (outside / "SKILL.md").write_text("Demo")
+            (root / "skills" / "demo").symlink_to(outside, target_is_directory=True)
+            module = {
+                "name": "demo", "version": "0.1.0", "maturity": "experimental",
+                "description": "Demo", "permissions": [], "entrypoints": ["SKILL.md"],
+                "path": "skills/demo", "kind": "skill",
+            }
+            self.assertTrue(any("symlink" in error for error in validate_module(module, root)))
+
+    def test_catalog_structure_errors_are_friendly(self):
+        from lisom_ai_library.registry import load_catalog_components
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "catalog").mkdir()
+            catalog = root / "catalog" / "ai_components.json"
+            for payload, message in (
+                ({"not": "a list"}, "JSON array"),
+                ([1], "must be an object"),
+                ([{"type": "skill", "path": 42}], "path must be non-empty text"),
+            ):
+                with self.subTest(payload=payload):
+                    catalog.write_text(json.dumps(payload))
+                    with self.assertRaisesRegex(ValueError, message):
+                        load_catalog_components(root)
+
+    def test_install_filters_local_artifacts_and_preserves_env_example(self):
+        import lisom_ai_library.cli as cli
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            skill = root / "skills" / "demo"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text("Demo")
+            for name in (".env", ".env.local", "secret.pem", "private.key", ".DS_Store", ".env.example"):
+                (skill / name).write_text(name)
+            (skill / "__pycache__").mkdir()
+            (skill / "__pycache__" / "demo.pyc").write_text("cache")
+            (skill / "linked-secret").symlink_to(skill / ".env")
+            target = root / "installed"
+            with patch("lisom_ai_library.cli.find_root", return_value=root), patch(
+                "lisom_ai_library.cli.load_modules",
+                return_value=[{
+                    "name": "demo", "version": "0.1.0", "maturity": "experimental",
+                    "description": "Demo", "permissions": [], "entrypoints": ["SKILL.md"],
+                    "path": "skills/demo", "kind": "skill",
+                }],
+            ):
+                code = cli.command_install(type("Args", (), {"module": "demo", "all": False, "target": target})())
+            self.assertEqual(code, 0)
+            self.assertTrue((target / "demo" / ".env.example").is_file())
+            for name in (".env", ".env.local", "secret.pem", "private.key", ".DS_Store", "__pycache__", "linked-secret"):
+                self.assertFalse((target / "demo" / name).exists())
+
+    def test_malformed_module_manifests_raise_value_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            skill = root / "skills" / "demo"
+            skill.mkdir(parents=True)
+            manifest = skill / "library.json"
+            for payload in ([], {"components": {}}, {"components": [1]}):
+                with self.subTest(payload=payload):
+                    manifest.write_text(json.dumps(payload))
+                    with self.assertRaises(ValueError):
+                        load_modules(root)
+
+    def test_install_race_preserves_existing_directory(self):
+        import lisom_ai_library.cli as cli
+
+        with tempfile.TemporaryDirectory() as directory:
+            target = (Path(directory) / "installed").resolve()
+            modules = [module for module in load_modules(ROOT) if module["name"] == "evidence-level-ranker"]
+            real_mkdir = Path.mkdir
+            destination = target / "evidence-level-ranker"
+
+            def create_after_preflight(path, *args, **kwargs):
+                if path == destination:
+                    if not path.exists():
+                        real_mkdir(path, *args, **kwargs)
+                        (path / "preexisting.txt").write_text("do not delete")
+                    return real_mkdir(path, *args, **kwargs)
+                return real_mkdir(path, *args, **kwargs)
+
+            with patch.object(Path, "mkdir", create_after_preflight), patch("lisom_ai_library.cli.find_root", return_value=ROOT), patch(
+                "lisom_ai_library.cli.load_modules", return_value=modules
+            ):
+                code = cli.command_install(type("Args", (), {"module": "evidence-level-ranker", "all": False, "target": target})())
+            self.assertEqual(code, 1)
+            self.assertEqual((destination / "preexisting.txt").read_text(), "do not delete")
+
+    def test_install_parent_file_errors_are_clean(self):
+        import contextlib
+        import io
+        import lisom_ai_library.cli as cli
+
+        with tempfile.TemporaryDirectory() as directory:
+            blocker = Path(directory) / "blocker"
+            blocker.write_text("file")
+            with contextlib.redirect_stderr(io.StringIO()) as stderr:
+                code = cli.command_install(type("Args", (), {
+                    "module": "evidence-level-ranker", "all": False, "target": blocker / "child",
+                })())
+            self.assertEqual(code, 1)
+            self.assertNotIn("Traceback", stderr.getvalue())
+
+    def test_install_mcp_parent_file_errors_are_clean(self):
+        import contextlib
+        import io
+        import lisom_ai_library.cli as cli
+
+        with tempfile.TemporaryDirectory() as directory:
+            blocker = Path(directory) / "blocker"
+            blocker.write_text("file")
+            with contextlib.redirect_stderr(io.StringIO()) as stderr:
+                code = cli.command_install_mcp(type("Args", (), {
+                    "module": "filesystem", "target": blocker / "config.toml",
+                })())
+            self.assertEqual(code, 1)
+            self.assertTrue(stderr.getvalue())
+            self.assertNotIn("Traceback", stderr.getvalue())
 
 
 if __name__ == "__main__":

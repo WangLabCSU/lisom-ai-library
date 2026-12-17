@@ -36,7 +36,7 @@ class ParseGuardTests(unittest.TestCase):
             settings = json.loads((claude_dir / "settings.json").read_text())
             self.assertEqual(settings["permissions"]["allow"], ["Read"])
             hook_commands = [item["command"] for entry in settings["hooks"]["UserPromptSubmit"] for item in entry["hooks"]]
-            self.assertEqual(hook_commands, [str(hook)])
+            self.assertEqual(hook_commands, [str(hook.resolve())])
             self.assertIn("Tool-call robustness", (claude_dir / "CLAUDE.md").read_text())
 
             repeated = self.run_script("install.sh", environment)
@@ -73,6 +73,41 @@ class ParseGuardTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout, "")
+
+    def test_installer_rejects_invalid_settings_and_unmanaged_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            claude_dir = Path(directory) / "claude"
+            claude_dir.mkdir()
+            environment = {**os.environ, "CLAUDE_CONFIG_DIR": str(claude_dir), "HOME": directory}
+            settings = claude_dir / "settings.json"
+            settings.write_text("{invalid json")
+            refused = self.run_script("install.sh", environment)
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertEqual(settings.read_text(), "{invalid json")
+
+            settings.write_text("{}")
+            skill = claude_dir / "skills" / "parse-recovery" / "SKILL.md"
+            skill.parent.mkdir(parents=True)
+            skill.write_text("user-owned")
+            refused = self.run_script("install.sh", environment)
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertEqual(skill.read_text(), "user-owned")
+
+    def test_uninstall_preserves_unknown_files_and_modified_content(self):
+        with tempfile.TemporaryDirectory() as directory:
+            claude_dir = Path(directory) / "claude"
+            claude_dir.mkdir()
+            environment = {**os.environ, "CLAUDE_CONFIG_DIR": str(claude_dir), "HOME": directory}
+            installed = self.run_script("install.sh", environment)
+            self.assertEqual(installed.returncode, 0, installed.stderr)
+            unknown = claude_dir / "skills" / "parse-recovery" / "notes.txt"
+            unknown.write_text("keep")
+            hook = claude_dir / "hooks" / "parse_fail_guard.sh"
+            hook.write_text("modified")
+            removed = self.run_script("uninstall.sh", environment)
+            self.assertNotEqual(removed.returncode, 0)
+            self.assertEqual(hook.read_text(), "modified")
+            self.assertEqual(unknown.read_text(), "keep")
 
 
 if __name__ == "__main__":

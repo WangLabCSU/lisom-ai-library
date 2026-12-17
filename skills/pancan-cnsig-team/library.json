@@ -6,7 +6,7 @@
   "permissions": ["network", "ssh", "compute", "subagents"],
   "entrypoints": ["SKILL.md"],
   "python_dependencies": [],
-  "external_requirements": ["R with sigminer/NMF/maftools", "SigProfilerAssignment", "configured .zcode/agents role files", "SSH access to an approved compute cluster"],
+  "external_requirements": ["R with sigminer/NMF/maftools", "SigProfilerAssignment", "SSH access to an approved compute cluster"],
   "license": "Apache-2.0",
   "license_file": "LICENSE",
   "update_policy": "review-scientific-methods",

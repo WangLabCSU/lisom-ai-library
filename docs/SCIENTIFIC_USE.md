@@ -48,6 +48,16 @@
 
 这些工具应以其官方版本和领域审查为准，本库 Skill 不能自动等同于正式偏倚评估。
 
+官方入口：
+
+- [Cochrane RoB 2](https://www.riskofbias.info/rob-2)（聚类随机试验使用对应的聚类版本）
+- [ROBINS-I](https://www.riskofbias.info/robins-i)
+- [PROBAST](https://www.probast.org/)
+- [PRISMA](https://www.prisma-statement.org/)
+- [STROBE](https://www.strobe-statement.org/)
+- [CONSORT](https://www.consort-statement.org/)
+- [ARRIVE](https://arriveguidelines.org/)
+
 ### 3.3 统计与因果解释
 
 - P 值不衡量效应大小、研究质量或假设为真的概率；应同时报告效应量和不确定性区间。

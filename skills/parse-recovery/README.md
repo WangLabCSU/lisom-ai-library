@@ -1,21 +1,21 @@
 # claude-parse-guard
 
-Fix for Claude Code sessions behind GLM-compatible gateways (e.g.
+Experimental mitigation for Claude Code sessions behind GLM-compatible gateways (e.g.
 `api.chat.csu.edu.cn`) where tool calls intermittently fail with:
 
 ```
 The model's tool call could not be parsed (retry also failed)
 ```
 
-## Root cause (proven by direct API testing, 2026-08-29)
+## Observed failure pattern
 
-The GLM upstream, on the **streaming** path, sometimes terminates generation
-mid-tool-call and wraps the truncated JSON arguments in a clean SSE envelope
-(`content_block_stop` + `stop_reason=tool_use` + `message_stop`) instead of
-reporting truncation. Claude Code trusts the envelope, tries to parse the
-half-emit args, fails, retries into the same wall.
+In the originating environment, direct API testing on 2026-08-29 was consistent
+with streaming responses terminating mid-tool-call while reporting a complete
+tool-use stop. This is an observation from one environment, not proof of a
+universal upstream defect. Gateway versions, client versions and prompts may
+produce different behavior.
 
-Measured characteristics:
+Characteristics observed in that environment:
 
 - Failure rate grows with context size: ~0.2% below 100k tokens, ~2.7% above 500k.
 - All observed failures involve long tool arguments (inline heredocs, long scripts).
@@ -40,9 +40,17 @@ bash skills/parse-recovery/scripts/install.sh
 
 The installer supports `CLAUDE_CONFIG_DIR` for isolated testing. It installs
 into `~/.claude` by default and does not modify Codex configuration.
+Existing unmanaged hook, skill, or CLAUDE.md blocks cause a refusal rather than
+being overwritten. Invalid `settings.json` is an error and is never replaced
+silently. SHA-256 ownership metadata is stored in
+`.lisom-parse-guard-install.json` so reinstalling detects local edits.
 
 Running sessions pick the hook up after typing `/hooks` once (or on restart);
 new sessions get everything automatically.
+
+For manual upgrades, back up the ownership record, remove the unmodified managed
+installation, then run the installer from the new module directory. There is no
+automatic merge or in-place version upgrade.
 
 ## Uninstall
 
@@ -50,12 +58,13 @@ new sessions get everything automatically.
 bash skills/parse-recovery/scripts/uninstall.sh
 ```
 
-Removes the hook script, the skill, the settings entry, and the CLAUDE.md
-block (marker-based, only removes what this repo added).
+Removes only files and settings entries recorded by the installer. Modified
+files cause a refusal, and unrelated files in an existing skill directory are
+preserved. Without the ownership record, uninstallation does nothing.
 
 ## Manual escape hatch (works without any of this)
 
-- `/compact` — drops the failure rate ~10× by shrinking context.
+- `/compact` — may reduce context length; no failure-rate improvement is guaranteed.
 - Ask the model to use the Write tool for long content instead of inline heredocs.
 
 ## Verify it works
@@ -70,12 +79,13 @@ Point it at a stuck session transcript to see the guards fire:
 echo '{"transcript_path": "/path/to/session.jsonl"}' | ~/.claude/hooks/parse_fail_guard.sh
 ```
 
-## Background
+## Background and evidence boundary
 
-Full forensic write-up (SSE evidence, test matrix, transcript statistics) is in
-the originating session's memory: see `glm-parse-failure-mitigation` in
-`~/.claude/projects/*/memory/`. The gateway-side bug is worth reporting to the
-CSU proxy admins (streaming truncation misreported as `stop_reason=tool_use`).
+The originating session's private memory is not distributed with this module and
+is not required for independent use. Public regression tests in `tests/test_parse_guard.py`
+cover synthetic transcript detection, isolated installation, refusal to overwrite
+unmanaged files, and uninstall ownership checks. The measured failure-rate figures
+above are anecdotal and must not be treated as a benchmark or a guarantee.
 
 ## License
 

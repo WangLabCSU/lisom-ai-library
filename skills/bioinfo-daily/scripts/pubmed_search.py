@@ -34,7 +34,7 @@ NCBI_EMAIL = os.environ.get("NCBI_EMAIL", "your@email.com")
 NCBI_API_KEY = os.environ.get("NCBI_API_KEY", "")
 BASE_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 
-# 高影响力期刊列表 (CNS + 子刊 + Nature Index)
+# 选定期刊名单 (CNS + 子刊 + Nature Index)
 HIGH_IMPACT_JOURNALS = {
     # CNS 主刊
     "Nature", "Science", "Cell",
@@ -51,7 +51,7 @@ HIGH_IMPACT_JOURNALS = {
     "Cell Research", "Cell Metabolism", "Cell Host & Microbe", "Cell Stem Cell",
     "Cell Systems", "Molecular Cell", "Cancer Cell", "Immunity", "Neuron",
     "Cell Genomics", "Cell Reports", "iScience", "Heliyon",
-    # 其他高影响力期刊
+    # 其他选定期刊
     "The Lancet", "The Lancet Oncology", "The Lancet Digital Health",
     "JAMA", "JAMA Oncology", "PNAS", "Proceedings of the National Academy of Sciences",
     "Genome Research", "Genome Biology", "Nucleic Acids Research",
@@ -75,7 +75,7 @@ def get_yesterday_date() -> str:
     yesterday = datetime.now() - timedelta(days=1)
     return yesterday.strftime("%Y/%m/%d")
 
-def search_pubmed(query: str, date: str, max_results: int = 100) -> List[str]:
+def search_pubmed(query: str, date: str, max_results: int = 100, *, raise_on_error: bool = False) -> List[str]:
     """搜索 PubMed 文献"""
     # 添加日期限制（前一天）
     date_query = f"({query}) AND ({date}[PDAT])"
@@ -89,7 +89,7 @@ def search_pubmed(query: str, date: str, max_results: int = 100) -> List[str]:
         "retmode": "json",
         "sort": "date",
         "email": NCBI_EMAIL,
-        "api_key": NCBI_API_KEY,
+        **({"api_key": NCBI_API_KEY} if NCBI_API_KEY else {}),
     }
 
     try:
@@ -101,9 +101,11 @@ def search_pubmed(query: str, date: str, max_results: int = 100) -> List[str]:
         return pmids
     except Exception as e:
         print(f"搜索失败: {type(e).__name__}")
+        if raise_on_error:
+            raise RuntimeError(f"PubMed search failed: {type(e).__name__}") from None
         return []
 
-def fetch_article_details(pmids: List[str]) -> List[Dict]:
+def fetch_article_details(pmids: List[str], *, raise_on_error: bool = False) -> List[Dict]:
     """获取文献详细信息"""
     if not pmids:
         return []
@@ -115,7 +117,7 @@ def fetch_article_details(pmids: List[str]) -> List[Dict]:
         "id": ",".join(pmids),
         "retmode": "xml",
         "email": NCBI_EMAIL,
-        "api_key": NCBI_API_KEY,
+        **({"api_key": NCBI_API_KEY} if NCBI_API_KEY else {}),
     }
 
     try:
@@ -172,6 +174,8 @@ def fetch_article_details(pmids: List[str]) -> List[Dict]:
         return articles
     except Exception as error:
         print(f"获取文献详情失败: {type(error).__name__}")
+        if raise_on_error:
+            raise RuntimeError(f"PubMed detail fetch failed: {type(error).__name__}") from None
         return []
 
 
@@ -293,30 +297,29 @@ def generate_highlight_v2(article: dict) -> str:
         else:
             parts.append("肿瘤生物学新发现")
 
-    # 期刊标记
-    prefix = ""
-    if any(t in journal for t in ["Nature", "Science", "Cell", "Lancet", "JAMA"]):
-        prefix = "【顶刊】"
-
-    result = "，".join(parts) if parts else "重要研究进展"
-    return (prefix + result)[:45]
+    result = "，".join(parts) if parts else "主题关键词匹配，需阅读摘要核对"
+    return result[:45]
 
 
 def filter_high_impact(articles: List[Dict]) -> List[Dict]:
-    """筛选高影响力期刊文献"""
+    """按选定期刊名单精确筛选"""
     filtered = []
+    aliases = {
+        "proc natl acad sci u s a": "pnas",
+        "proceedings of the national academy of sciences": "pnas",
+    }
+    allowed = {journal.casefold() for journal in HIGH_IMPACT_JOURNALS}
+
+    def normalized_journal(journal: str) -> str:
+        normalized = " ".join(journal.casefold().replace(":", " ").split())
+        return aliases.get(normalized, normalized)
+
     for article in articles:
         journal = article.get("journal", "")
-        # 检查是否在高影响力期刊列表中
-        for high_impact_journal in HIGH_IMPACT_JOURNALS:
-            if high_impact_journal.lower() in journal.lower():
-                # 基于内容重新分类
-                title = article.get("title", "")
-                abstract = article.get("abstract", "")
-                article["categories"] = classify_article(title, abstract)
-                article["journal_tier"] = "High Impact"
-                filtered.append(article)
-                break
+        if normalized_journal(journal) in allowed:
+            article["categories"] = classify_article(article.get("title", ""), article.get("abstract", ""))
+            article["journal_tier"] = "Selected Journal"
+            filtered.append(article)
     return filtered
 
 
@@ -359,7 +362,7 @@ def select_diverse_articles(articles: List[Dict], max_count: int = 100) -> List[
 def generate_summary(articles: List[Dict]) -> str:
     """生成精选文章 summary"""
     if not articles:
-        return "昨日暂无重要文献更新。"
+        return "昨日暂无符合选定期刊名单的文献更新。"
 
     # 统计各方向
     categories = {}
@@ -373,11 +376,11 @@ def generate_summary(articles: List[Dict]) -> str:
             top_journals.append(journal.split(":")[0])
 
     summary_parts = []
-    summary_parts.append(f"本日共筛选出 {len(articles)} 篇高影响力文献")
+    summary_parts.append(f"本日共筛选出 {len(articles)} 篇选定期刊文献")
 
     if top_journals:
         unique_journals = list(set(top_journals))[:3]
-        summary_parts.append(f"，涵盖 {', '.join(unique_journals)} 等顶刊")
+        summary_parts.append(f"，涵盖 {', '.join(unique_journals)} 等期刊")
 
     if categories:
         cat_str = ", ".join([f"{cat.split()[1] if ' ' in cat else cat}({count}篇)" for cat, count in sorted(categories.items(), key=lambda x: -x[1])[:3]])
@@ -420,7 +423,7 @@ def generate_daily_report(articles: List[Dict], date: str) -> str:
     report.append(f"📝 {summary}")
     report.append("")
 
-    report.append(f"🔍 共 {len(all_articles)} 篇高影响力文献（全部展示）")
+    report.append(f"🔍 共 {len(all_articles)} 篇选定期刊文献（全部展示）")
     report.append("")
 
     # 按分类展示
@@ -468,36 +471,34 @@ def save_markdown_report(report_text: str, date: str) -> str:
 
 def main():
     """主函数"""
-    if not NCBI_API_KEY:
-        print("❌ 错误: 未设置 NCBI_API_KEY 环境变量")
-        print("   请设置 NCBI_EMAIL 和 NCBI_API_KEY 环境变量")
-        return 1
-
     print("🔬 正在生成生物信息学日报...\n")
 
     yesterday = get_yesterday_date()
     print(f"📅 搜索日期: {yesterday}")
-    print("🔍 正在搜索高影响力期刊文献...\n")
+    print("🔍 正在按选定期刊名单检索文献...\n")
 
     all_articles = []
 
     for query, category in SEARCH_TOPICS:
         print(f"搜索: {category}...")
-        pmids = search_pubmed(query, yesterday, max_results=50)
-        if pmids:
-            articles = fetch_article_details(pmids)
-            high_impact_articles = filter_high_impact(articles)
-            for article in high_impact_articles:
-                article["category"] = category
-            all_articles.extend(high_impact_articles)
-            print(f"  ✓ 找到 {len(high_impact_articles)} 篇高影响力文献")
+        try:
+            pmids = search_pubmed(query, yesterday, max_results=50, raise_on_error=True)
+            articles = fetch_article_details(pmids, raise_on_error=True) if pmids else []
+        except RuntimeError as error:
+            print(f"  ✗ {error}")
+            return 1
+        high_impact_articles = filter_high_impact(articles)
+        for article in high_impact_articles:
+            article["category"] = category
+        all_articles.extend(high_impact_articles)
+        print(f"  ✓ 找到 {len(high_impact_articles)} 篇选定期刊文献")
         time.sleep(0.5)  # 避免请求过快
 
     # 去重
     unique_articles = {article["pmid"]: article for article in all_articles}
     all_articles = list(unique_articles.values())
 
-    print(f"\n📊 总计: {len(all_articles)} 篇高影响力文献")
+    print(f"\n📊 总计: {len(all_articles)} 篇选定期刊文献")
 
     # 生成日报
     report = generate_daily_report(all_articles, yesterday)

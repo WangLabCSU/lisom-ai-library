@@ -15,6 +15,7 @@ author: aipoch
 ---
 > **Source**: [https://github.com/aipoch/medical-research-skills](https://github.com/aipoch/medical-research-skills)
 > **Library adaptation**: Three upstream reference paths that were absent from the pinned directory have been corrected to the equivalent bundled modules.
+> **Version note**: The frontmatter version above is the upstream skill version; the library package version is recorded in `library.json`.
 
 # Evidence Level Ranker | 证据等级排序器
 

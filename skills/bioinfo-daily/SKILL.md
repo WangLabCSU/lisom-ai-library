@@ -1,19 +1,19 @@
 ---
 name: bioinfo-daily
-description: 每日生物信息学与肿瘤学研究进展日报生成器。使用 PubMed API 自动搜索前一天的 CNS 及 Nature Index 期刊文献，筛选生物信息学、肿瘤免疫、单细胞测序、空间转录组等领域的高影响力研究，生成包含中文亮点介绍的日报。使用场景：(1) 设置定时任务每天自动获取研究进展并发送到飞书 (2) 手动查询特定日期的最新文献 (3) 为团队生成高质量研究日报。
+description: 每日生物信息学与肿瘤学研究进展日报生成器。使用 PubMed API 搜索前一天的选定期刊文献，按主题整理生物信息学、肿瘤免疫、单细胞测序、空间转录组等阅读清单。可手动运行，也可由外部调度器触发；脚本只生成本地文件，不自动发送到飞书。
 ---
 
 # Bioinfo Daily - 生物信息学日报
 
 ## 概述
 
-本技能使用 PubMed E-utilities API 自动搜索并汇总前一天的生物信息学和肿瘤学研究进展，聚焦 CNS（Cell/Nature/Science）及子刊、Nature Index 等高影响力期刊，每天推荐 10 篇左右重要文献，并生成中文亮点介绍。
+本技能使用 PubMed E-utilities API 搜索并汇总前一天的生物信息学和肿瘤学研究进展，聚焦 CNS（Cell/Nature/Science）及子刊、Nature Index 等选定期刊，生成按主题整理的文献阅读清单。期刊名单只用于缩小检索范围，不代表研究质量。
 
 ## 功能特点
 
 - 🔍 **自动搜索**: 使用 PubMed API 搜索前一天新增文献（限定 cancer 相关）
-- 📊 **高影响力筛选**: 仅筛选 CNS 及 Nature Index 期刊
-- 🎯 **精准分类**: 生物信息学、肿瘤免疫、单细胞测序、空间转录组、临床进展
+- 📊 **期刊筛选**: 按明确名单精确匹配，不代表研究质量
+- 🎯 **主题分类**: 用关键词辅助归类生物信息学、肿瘤免疫、单细胞测序、空间转录组、临床进展，需人工核对
 - 💡 **中文亮点**: 每篇文献 30 字左右中文亮点介绍
 - 📝 **智能摘要**: 日报抬头自动生成精选文章 summary
 - 🧭 **阅读线索**: 按标题/摘要关键词提示值得人工阅读的主题，不评价创新性或质量
@@ -53,7 +53,7 @@ openclaw cron list
 **期刊筛选**:
 - Nature, Science, Cell 主刊及子刊
 - Nature Index 期刊
-- 其他高影响力期刊（Lancet、JAMA、PNAS 等）
+- 其他明确列出的期刊（Lancet、JAMA、PNAS 等）；名单不代表研究质量
 
 ## 输出格式
 
@@ -65,8 +65,8 @@ openclaw cron list
 ## 配置
 
 **API 配置**（使用环境变量）:
-- `NCBI_EMAIL`: 你的邮箱地址
-- `NCBI_API_KEY`: 你的 PubMed API Key
+- `NCBI_EMAIL`: 推荐提供真实邮箱；脚本默认值为占位地址。
+- `NCBI_API_KEY`: 可选。NCBI E-utilities 允许不带 key 的请求，但配额较低；生产使用建议申请正式 key。
 
 **获取 API Key**: https://ncbiinsights.ncbi.nlm.nih.gov/2017/11/02/new-api-keys-for-the-e-utilities/
 
@@ -99,8 +99,8 @@ export NCBI_API_KEY="your_api_key"
 ## ⚠️ 安全注意事项
 
 ### 1. API Key 配置
-- 必须配置 `NCBI_API_KEY` 才能使用 PubMed API
-- 脚本会在缺少 API Key 时显示警告
+- NCBI API 本身不强制要求 key；提供 key 可提高配额
+- 未设置 key 时脚本仍可运行，但不发送 `api_key` 参数
 - 获取 API Key: https://ncbiinsights.ncbi.nlm.nih.gov/2017/11/02/new-api-keys-for-the-e-utilities/
 
 ### 2. .env 文件安全
@@ -114,13 +114,12 @@ export NCBI_API_KEY="your_api_key"
 - 如需限制网络访问，可在隔离环境中运行
 
 ### 4. 飞书上传（如需自动发布）
-- `generate_daily.sh` 引用飞书文档创建步骤
-- 需要配置飞书 API 凭证才能自动上传
-- 如未配置凭证，脚本会生成文件供手动上传
+- `generate_daily.sh` 只生成本地文本和 Markdown 文件
+- 当前实现不调用飞书 API；发布需由外部工具或人工完成
 
 ## 依赖
 
-- Python 3.6+
+- Python 3.11+
 - requests 库
 
 ## 使用示例
@@ -130,5 +129,5 @@ export NCBI_API_KEY="your_api_key"
 cd /path/to/bioinfo-daily
 python3 scripts/pubmed_search.py
 
-# 输出保存至 /tmp/bioinfo_daily_YYYYMMDD.txt
+# 输出保存至 /tmp/bioinfo_daily_YYYYMMDD.txt 和同名 .md
 ```

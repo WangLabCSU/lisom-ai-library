@@ -12,6 +12,11 @@ SPEC.loader.exec_module(audit_public)
 
 
 class PublicReleaseTests(unittest.TestCase):
+    def test_security_policy_defines_private_reporting(self):
+        policy = (ROOT / "SECURITY.md").read_text()
+        self.assertIn("Private vulnerability reporting", policy)
+        self.assertIn("先立即轮换或吊销", policy)
+
     def test_scientific_use_guide_is_linked_and_defines_validation_boundary(self):
         guide = (ROOT / "docs" / "SCIENTIFIC_USE.md").read_text()
         self.assertIn("不表示科学准确性已经基准验证", guide)

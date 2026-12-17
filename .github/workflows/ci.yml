@@ -55,6 +55,12 @@ jobs:
           cache-dependency-path: pyproject.toml
       - run: python3 -m pip install -e .
       - run: python3 scripts/validate_repo.py
+      - name: Build and smoke-test the CLI wheel
+        run: |
+          python3 -m pip wheel --no-deps --wheel-dir dist .
+          python3 -m venv "$RUNNER_TEMP/wheel-venv"
+          "$RUNNER_TEMP/wheel-venv/bin/python" -m pip install --no-deps dist/*.whl
+          LISOM_AI_LIBRARY_ROOT="$GITHUB_WORKSPACE" "$RUNNER_TEMP/wheel-venv/bin/lisom-ai" verify
       - name: Check committed patch whitespace
         if: github.event_name != 'workflow_dispatch'
         env:

@@ -170,10 +170,16 @@ def serve(stdin=None, stdout=None, root: Path | None = None) -> int:
         if not line.strip():
             continue
         if isinstance(line, bytes):
-            line = line.decode("utf-8")
+            try:
+                line = line.decode("utf-8")
+            except UnicodeDecodeError:
+                write_response(stdout, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}, framed=False)
+                continue
         if line.lower().startswith("content-length:"):
             try:
                 length = int(line.split(":", 1)[1].strip())
+                if length < 0:
+                    raise ValueError
             except ValueError:
                 response = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Invalid Content-Length"}}
             else:
@@ -182,7 +188,14 @@ def serve(stdin=None, stdout=None, root: Path | None = None) -> int:
                     if not header or header in {b"\r\n", b"\n", "\r\n", "\n"}:
                         break
                 payload = read_stream.read(length)
-                line = payload.decode("utf-8") if isinstance(payload, bytes) else payload
+                if len(payload) != length:
+                    write_response(stdout, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Incomplete Content-Length payload"}}, framed=True)
+                    continue
+                try:
+                    line = payload.decode("utf-8") if isinstance(payload, bytes) else payload
+                except UnicodeDecodeError:
+                    write_response(stdout, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}, framed=True)
+                    continue
                 response = None
             if response is None:
                 try:

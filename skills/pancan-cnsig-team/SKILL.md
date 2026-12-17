@@ -24,29 +24,30 @@ Quantify, pan-cancer (TCGA), how the choice of ASCAT version × data platform �
    infiltration (TIMER/CIBERSORT/CIBERSORT-ABS/QUANTISEQ/MCPCOUNTER/XCELL/EPIC/TIDE
    from TIMER3) and derived immune phenotypes.
 
-Deliverable: complete, reproducible, auditable project — data → analysis → figures →
-tables → SCI manuscript at Nature Communications quality.
+Deliverable: a reproducible, auditable project with data, analysis, figures,
+tables, and a manuscript draft. Scientific quality and journal suitability
+require independent peer review; this workflow does not guarantee either.
 
-## 2. Team roster (subagents; flash model preferred)
+## 2. Team roster
 
 The standalone role contract is in `references/team-roles.md`.
 
-Roles are defined as agent files in `.zcode/agents/`. Spawn them with the
-**Agent tool** using these `subagent_type`s. Workers default to
-`account:bigmodel-start-plan/GLM-5.3-Flash` (fast, cheap); the senior expert runs
-on the full model for depth.
+Use the runtime's subagent feature when available, or assign these
+responsibilities to named human reviewers. Role names below are portable
+contracts, not required private configuration files. Select models according
+to the task and local governance; no vendor or model is preferred by this skill.
 
-| Role | subagent_type | Model | Decision rights |
+| Role | Portable role | Model policy | Decision rights |
 |---|---|---|---|
 | PI (the session agent = you) | — | session | Scope, stage gates, scientific narrative, final calls |
-| CN-signature expert | `cnsig-expert` | Flash | CNV48/sig_tally/SPA correctness, signature methods, Steele fidelity |
-| Immunologist | `immunologist` | Flash | TME layer design, infiltration interpretation, immune phenotype validity |
-| Computational biologist | `compbio` | Flash | Pipeline code, QC, statistics, survival models, reproducibility |
-| Independent senior expert (outside PI line) | `senior-expert` | GLM-5.3 (full) | Adversarial review of stage outputs; can VETO a gate; not managed by PI |
+| CN-signature expert | `cnsig-expert` | Task-appropriate | CNV48/sig_tally/SPA correctness, signature methods, Steele fidelity |
+| Immunologist | `immunologist` | Task-appropriate | TME layer design, infiltration interpretation, immune phenotype validity |
+| Computational biologist | `compbio` | Task-appropriate | Pipeline code, QC, statistics, survival models, reproducibility |
+| Independent senior expert (outside PI line) | `senior-expert` | Independent reviewer | Adversarial review of stage outputs; can VETO a gate; not managed by PI |
 
-**Flash-first rule:** any search, summarisation, tabulation, code-drafting or
-review task goes to a Flash agent. Escalate to the full model only for
-adversarial senior-expert review or when a Flash result fails its gate twice.
+Delegate routine evidence gathering when useful, but use reviewers with
+sufficient domain expertise. A failed gate requires correction and re-review,
+not merely escalation to a larger model.
 
 ## 3. Infrastructure map
 
@@ -114,7 +115,7 @@ PI has appended a dated entry to `docs/AUDIT_LOG.md` + a git commit.
 ```
 for each stage S0..S7:
   1. PI drafts stage plan (1 screen) → commit
-  2. spawn Flash workers (compbio for code, cnsig-expert/immunologist for domain)
+  2. assign suitable workers (compbio for code, cnsig-expert/immunologist for domain)
      in parallel where independent
   3. run stage on server / locally; verify gate
   4. senior-expert adversarial review (full model) of stage outputs
