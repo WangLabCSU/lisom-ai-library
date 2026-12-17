@@ -1,23 +1,38 @@
 # lisom-ai-library
 
-公开、可复用的 AI 能力库：把 Skills、独立组件、MCP、Prompt、Agent 与 Workflow 按明确契约版本化，支持检索、校验和单独安装。
+一个公开、可复用的 AI 能力库。它不是需要整体加载的提示词合集，而是可以**按任务检索、按模块安装、按契约迭代**的 Skills、Components、MCP、Prompts、Agents 和 Workflows。
 
-仓库地址：https://github.com/WangLabCSU/lisom-ai-library
+仓库：<https://github.com/WangLabCSU/lisom-ai-library>
 
-## 能力类型
+## 先找到你要用的能力
 
-| 类型 | 含义 | 使用方式 |
+| 你的任务 | 推荐入口 | 类型 |
 |---|---|---|
-| **Skill** | 面向一类任务的完整工作流，含 `SKILL.md`、脚本、模板和清单 | `install --module <skill>` 后由 agent 加载 |
-| **Component** | Skill 内可独立定位的入口 | `show/verify/install --module <component>`；安装时携带父模块资源 |
-| **MCP** | Model Context Protocol 工具或数据服务 | `show` 查看；`install-mcp` 生成脱敏配置片段 |
-| **Agent** | 角色规则或子代理定义 | 安装后在受限 agent 上下文中启用 |
-| **Prompt** | 可复用提示词模板 | 安装后填入变量，不自动执行 |
-| **Workflow** | 自动化流程模板 | 安装只复制文件，不自动启用或执行 |
+| 检索和整理生物信息学、肿瘤学文献 | `bioinfo-daily` | Skill |
+| 只执行一次 PubMed 检索 | `pubmed-search` | Component |
+| 从论文 PDF 提取证据 | `pdf-evidence-extractor` | Component |
+| 生成科研诚信自查报告 | `scientific-paper-audit` | Skill |
+| 比较论文的证据强度 | `evidence-level-ranker` | Skill |
+| 识别研究设计 | `study-design-identifier` | Skill |
+| 核对主张与引用是否匹配 | `paper-to-claim-verifier`、`reference-integrity-checker` | Skill |
+| 检查论文报告规范 | `reporting-guideline-compliance-checker` | Skill |
+| 让 AI 使用本库的检索能力 | `lisom-catalog` | MCP |
+| 编写 R 包更新日志 | `r-news-changelog` | Prompt |
+| 盲评两个 Skill 的输出 | `blind-skill-comparator` | Agent |
+| 评估 Skill 是否真正完成任务 | `skill-output-grader` | Agent |
 
-## 快速开始
+完整列表、独立组件和运行边界见 [复用目录](docs/REUSE_CATALOG.md)。
 
-要求 Python 3.11+。已有 Python 环境时可直接运行：
+## 五分钟开始
+
+先克隆仓库并进入根目录：
+
+```bash
+git clone https://github.com/WangLabCSU/lisom-ai-library.git
+cd lisom-ai-library
+```
+
+要求 Python 3.11+。在仓库根目录执行：
 
 ```bash
 # 仅当需要隔离依赖时启用：
@@ -26,94 +41,60 @@
 python3 -m pip install -e '.[documents]'
 
 lisom-ai list
+lisom-ai show evidence-level-ranker
 lisom-ai verify
-lisom-ai doctor
-lisom-ai show pubmed-search
-lisom-ai show lisom-catalog
-
-# 安装单个 Skill 或组件
-lisom-ai install --module evidence-level-ranker
-lisom-ai install --module pubmed-search --target ~/.agents/skills
-
-# 安装全部维护模块到指定目录
-lisom-ai install --all --target ~/.codex/skills
-
-# 生成 MCP 配置片段；不会修改现有客户端配置
-lisom-ai install-mcp --module lisom-catalog --target mcp.local.toml
-
-# 运行测试和公开安全检查
-python3 -m unittest discover -s tests -v
-python3 scripts/audit_public.py
 ```
 
-不安装包也可运行：`PYTHONPATH=src python3 -m lisom_ai_library list`。
-
-仅使用 CLI 和纯文档 Skill 时可执行 `python3 -m pip install -e .`；完整 `verify` 需要上面的 `documents` 可选依赖。
-
-## 检索与安装
-
-`list` 默认列出维护模块，支持 `--kind`、`--query`、`--offset`、`--limit` 和 `--json`。JSON 输出包含 `total`；`--limit 0` 只获取总数。
+然后安装一个能力到你的 agent 技能目录：
 
 ```bash
-lisom-ai list --kind component --query pubmed --json
-lisom-ai list --kind skill --query evidence --limit 5
+lisom-ai install --module evidence-level-ranker --target ~/.agents/skills
 ```
 
-每个模块的 `library.json` 记录版本、成熟度、权限、入口、依赖和许可证。`verify` 在安装前检查文件与依赖，不自动安装额外软件或执行未知模块。
+安装是**复制目录**，不会执行 Skill。Codex、Claude Code 等工具按自己的技能发现规则加载 `SKILL.md`；如果目标工具使用其他目录，把 `--target` 改成对应路径即可。
 
-独立安装会复制所选模块目录。安装组件时复制其父模块以保留相对资源，但不会安装其他无关模块。目标已存在时拒绝覆盖。
+只想浏览、不安装包时：
 
-## MCP
+```bash
+PYTHONPATH=src python3 -m lisom_ai_library list
+```
 
-`mcp/catalog.json` 提供 3 个 managed 模板和 4 个宿主服务参考登记：
+## 按需要阅读
 
-- `lisom-catalog`：本库只读目录检索 stdio 服务。
-- `filesystem`：文件系统 MCP 便携模板，必须显式设置允许根目录。
-- `remote-http`：HTTP MCP 模板，端点与 bearer token 通过环境变量注入。
+- [如何使用](docs/USAGE.md)：安装、检索、Skill/Component 调用、MCP 配置、Prompt/Agent/Workflow 使用与排错。
+- [何时贡献以及如何贡献](CONTRIBUTING.md)：Issue 与 PR 的选择、新增模块流程、清单示例和验收标准。
+- [团队采用与维护](docs/TEAM_GUIDE.md)：选型、权限、依赖、成熟度、版本与升级。
+- [模块契约](docs/MODULE_CONTRACT.md)：`library.json` 字段、来源、许可证和组件规则。
+- [独立审核记录](docs/AUDIT_REPORT.md)：已验证范围与明确限制。
 
-设置 `LISOM_AI_LIBRARY_ROOT` 指向本库检出目录，再按客户端要求合并 `install-mcp` 生成的片段。该命令只写新文件，不读取或修改现有配置。
+## 能力类型
 
-`lisom-catalog` 已使用官方 Python MCP SDK 验证 stdio 互通，提供 `lisom_search` 与 `lisom_show` 两个只读工具。
-
-## 维护模块
-
-| Skill | 主要独立组件 | 运行要求 |
+| 类型 | 解决的问题 | 使用单位 |
 |---|---|---|
-| `bioinfo-daily` | `pubmed-search`、`pubmed-fetch`、`topic-search` | 网络与 NCBI 配置 |
-| `scientific-paper-audit` | `pdf-evidence-extractor`、`integrity-report-renderer` | 文档依赖与 Chrome/Chromium |
-| `pancan-cnsig-team` | `stage-gates`、`team-roles` | R 工具链、计算集群与角色配置 |
-| `parse-recovery` | `parse-failure-hook`、`claude-parse-guard-installer` | 特定解析故障场景 |
-| `zhuge-perspective` | 综合思维工作流 | 结论需事实核查 |
-| `evidence-level-ranker` | 文献证据排序 | 无外部依赖 |
-| `study-design-identifier` | 研究设计识别 | 无外部依赖 |
-| `paper-to-claim-verifier` | 主张核验 | 无外部依赖 |
-| `reference-integrity-checker` | 引用完整性检查 | 无外部依赖 |
-| `reporting-guideline-compliance-checker` | 报告规范检查 | 无外部依赖 |
+| **Skill** | 一类任务的完整工作流 | 整个 `skills/<name>/` |
+| **Component** | Skill 中可独立调用的脚本或规则入口 | 组件名；安装时携带父模块资源 |
+| **MCP** | 向模型提供工具、数据或检索服务 | 一个服务及其配置 |
+| **Prompt** | 可重复填写的输入模板 | 一个提示词文件 |
+| **Agent** | 有明确职责、权限和输出契约的角色 | 一份角色规则 |
+| **Workflow** | 可审阅的自动化流程模板 | 一个工作流文件 |
 
-另有 4 个可独立安装的 Prompt/Agent/Workflow，详见 `docs/REUSE_CATALOG.md`。Agent/Prompt 需要模型运行时，不是独立可执行程序；Workflow 启用前必须在目标仓库单独审查。
+## 当前内容
 
-## 目录
+本库维护 **10 个 Skill、9 个独立组件、3 个 managed MCP 模板和 4 个 Prompt/Agent/Workflow**。模块数量和版本以 `lisom-ai list --json` 为准。
 
-- `skills/`：版本化 Skill 与组件。
-- `prompts/`：Prompt、Agent 和 Workflow 模板。
-- `mcp/`：MCP 目录、配置示例与只读服务源码。
-- `src/lisom_ai_library/`：发现、校验和安装 CLI。
-- `scripts/audit_public.py`：公开内容与许可证审计。
-- `tests/`：模块、安装、MCP 与安全测试。
-- `CONTRIBUTING.md`：贡献要求与验证命令。
+其中：
 
-## 许可证
+- 5 个医学研究 Skill 提供纯文档能力，无脚本或网络依赖。
+- 5 个通用/科研 Skill 提供文献采集、PDF 证据提取、科研流程和会话恢复能力。
+- `lisom-catalog` 是只读目录检索 MCP，已用官方 Python MCP SDK 验证 stdio 互通。
 
-本库自有内容采用 **Apache-2.0**，见 `LICENSE` 与 `NOTICE`。
+## 安全与许可证
 
-第三方或历史模块保留各自原始许可证和归属，不因收录进本库而重新授权。各模块的确切许可证见其 `LICENSE` 与 `library.json`；使用或再分发前应遵守对应条款。
+- 本库自有内容采用 [Apache-2.0](LICENSE)。
+- 第三方或上游模块保留各自原始许可证，详见各模块的 `LICENSE` 和 `library.json`。
+- 不提交真实凭据、患者数据、原始实验数据或本机绝对路径。
+- `experimental` 模块和所有 AI 生成结果都需要人工复核。
 
-## 安全边界
+## 当前边界
 
-- 不包含患者数据、原始实验数据、凭据或本机绝对路径。
-- 权限声明是运行边界提示，不是细粒度授权；实际执行仍由使用环境和用户控制。
-- 未达到 `stable` 的能力不得用于未经人工复核的临床、法律或学术结论。
-
-## 暂缓事项
-
-自包含资源分发包、定时自动更新、自动发布/tag 机制暂缓；不影响从本库检出目录使用或单独安装模块。
+本库不自动安装额外软件、不修改现有 agent/MCP 配置、不执行 Workflow。自包含资源分发包、定时自动更新和自动发布/tag 机制尚未提供。

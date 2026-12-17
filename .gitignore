@@ -7,6 +7,8 @@ __pycache__/
 *.pem
 *.key
 *.egg-info/
+mcp.local.toml
+lisom-ai-mcp.local.toml
 .venv/
 build/
 dist/
