@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>{{ r.title_cn or r.title_en }} - 科学论文AI审查报告</title>
+<style>{{ css | safe }}</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div>
+    <div class="cover-kicker">Scientific Paper Data &amp; Reproducibility Audit</div>
+    <div class="cover-rule"></div>
+    <h1>{{ r.title_cn or r.title_en or "科学论文AI审查报告" }}</h1>
+    <div class="en-title">{{ r.title_en or "" }}</div>
+
+    <div class="cover-meta">
+      <div><div class="label">Journal / Year</div><div class="value">{{ r.journal or "待确认" }} · {{ r.year or "待确认" }}</div></div>
+      <div><div class="label">Article Type</div><div class="value">{{ r.article_type or "待确认" }}</div></div>
+      <div><div class="label">Author Role</div><div class="value">{{ r.author_role or "待作者确认" }}</div></div>
+      <div><div class="label">DOI</div><div class="value">{{ r.doi or "未标注" }}</div></div>
+      <div><div class="label">Report ID</div><div class="value">{{ r.report_id or "—" }}</div></div>
+      <div><div class="label">Review Date</div><div class="value">{{ r.review_date }}</div></div>
+    </div>
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-note">
+      <strong>审查边界</strong><br>
+      {{ r.boundary }}<br><br>
+      本报告评估数据可追溯性、统计稳健性、可重复性与报告透明度，不构成学术不端认定、
+      法律意见或对研究价值的最终评价。
+    </div>
+    <div class="cover-score" style="--score: {{ r.score_angle }}">
+      <div><strong>{{ "%.1f"|format(r.overall_score) }}</strong><span>可复核性评分 / 100</span></div>
+    </div>
+  </div>
+  <div class="brand" style="margin-top:8mm">CSU SCIENTIFIC INTEGRITY · AI-ASSISTED REVIEW</div>
+</section>
+
+<section class="page page-break">
+  <div class="section-head">
+    <div><div class="section-no">00 / EXECUTIVE SUMMARY</div><h2>执行摘要</h2></div>
+    <div class="tiny">PDF {{ r.pages }} 页 · {{ r.grade }} 级</div>
+  </div>
+
+  <div class="exec-grid">
+    <div class="verdict-card">
+      <div class="lead">{{ r.one_liner }}</div>
+      <p>{{ r.verdict }}</p>
+      <p class="small" style="margin-bottom:0">作者角色依据：{{ r.role_basis or "论文署名页；待作者确认" }}</p>
+    </div>
+    <div class="grade-card">
+      <div class="grade-letter">{{ r.grade }}</div>
+      <div class="score">{{ "%.1f"|format(r.overall_score) }}</div>
+      <div class="caption">数据与可复核性综合评分</div>
+      <div class="tiny" style="margin-top:3mm">
+        A ≥ 85 · B 70–84<br>C 55–69 · D &lt; 55
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box"><div class="num">{{ r.finding_counts.P0 }}</div><div class="label">P0 先行核对</div></div>
+    <div class="stat-box"><div class="num">{{ r.finding_counts.P1 }}</div><div class="label">P1 主要补强</div></div>
+    <div class="stat-box"><div class="num">{{ r.finding_counts.P2 }}</div><div class="label">P2 报告优化</div></div>
+    <div class="stat-box"><div class="num">{{ r.figure_audit.count or "—" }}</div><div class="label">图 / 表数量（可见）</div></div>
+  </div>
+
+  <table class="score-table">
+    {% for s in r.scores %}
+    <tr>
+      <td>{{ s.name }}<div class="tiny">权重 {{ s.weight }}%</div></td>
+      <td><div class="bar"><span style="width:{{ s.value }}%; --bar-color:{{ s.color }}"></span></div></td>
+      <td>{{ "%.0f"|format(s.value) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <div class="two-col">
+    <div class="callout ok">
+      <div class="title">主要可信基础</div>
+      <ul>{% for x in r.strengths[:4] %}<li>{{ x }}</li>{% endfor %}</ul>
+    </div>
+    <div class="callout warn">
+      <div class="title">最需要补强的环节</div>
+      <ul>{% for f in r.findings[:4] %}<li><span class="badge {{ f.priority|lower }}">{{ f.priority }}</span> {{ f.title }}</li>{% endfor %}</ul>
+    </div>
+  </div>
+
+  <div class="toc">
+    <div class="toc-item"><span class="no">01</span> <span class="name">论文与研究边界</span></div>
+    <div class="toc-item"><span class="no">02</span> <span class="name">研究设计与数据清单</span></div>
+    <div class="toc-item"><span class="no">03</span> <span class="name">五维评分说明</span></div>
+    <div class="toc-item"><span class="no">04</span> <span class="name">数据来源与完整性审计</span></div>
+    <div class="toc-item"><span class="no">05</span> <span class="name">统计设计与推断审计</span></div>
+    <div class="toc-item"><span class="no">06</span> <span class="name">可重复性与代码审计</span></div>
+    <div class="toc-item"><span class="no">07</span> <span class="name">图表与结果一致性</span></div>
+    <div class="toc-item"><span class="no">08</span> <span class="name">优先发现与证据</span></div>
+    <div class="toc-item"><span class="no">09</span> <span class="name">行动清单与局限</span></div>
+    <div class="toc-item"><span class="no">10</span> <span class="name">证据定位表</span></div>
+  </div>
+
+  <div class="footer-note">
+    评分是可复核性工具，不是论文质量排名。不同文章类型（原创研究、软件、综述、评论）采用同一量表的适用子项，
+    但不对合理的不适用项扣分。
+  </div>
+</section>
+
+<section class="page page-break">
+  <div class="section-head">
+    <div><div class="section-no">01 / SCOPE</div><h2>论文与研究边界</h2></div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <h3>论文身份</h3>
+      <div class="kv"><div class="k">中文题名</div><div class="v">{{ r.title_cn or "—" }}</div></div>
+      <div class="kv"><div class="k">英文题名</div><div class="v">{{ r.title_en or "—" }}</div></div>
+      <div class="kv"><div class="k">期刊 / 年份</div><div class="v">{{ r.journal or "—" }} / {{ r.year or "—" }}</div></div>
+      <div class="kv"><div class="k">DOI</div><div class="v">{{ r.doi or "—" }}</div></div>
+      <div class="kv"><div class="k">文章类型</div><div class="v">{{ r.article_type or "—" }}</div></div>
+      <div class="kv"><div class="k">PDF 页数</div><div class="v">{{ r.pages }}</div></div>
+    </div>
+    <div>
+      <h3>作者角色与边界</h3>
+      <div class="kv"><div class="k">本报告采用的作者角色</div><div class="v">{{ r.author_role or "待作者确认" }}</div></div>
+      <div class="kv"><div class="k">角色依据</div><div class="v">{{ r.role_basis or "论文署名页；待作者确认" }}</div></div>
+      <div class="kv"><div class="k">审查材料边界</div><div class="v">{{ r.boundary }}</div></div>
+      <div class="kv"><div class="k">审查日期</div><div class="v">{{ r.review_date }}</div></div>
+    </div>
+  </div>
+
+  <h3>本报告回答什么</h3>
+  <table class="data">
+    <tr><th style="width:23%">问题</th><th>本报告的判断方式</th></tr>
+    <tr><td>数据能否追溯</td><td>核对来源、数据集标识、样本量、纳排标准、变量定义、缺失处理与访问条件。</td></tr>
+    <tr><td>统计能否支撑结论</td><td>核对设计—估计量—检验/模型—效应量—不确定性—敏感性分析的一致性。</td></tr>
+    <tr><td>结果能否复现</td><td>核对代码、环境、参数、随机种子、补充材料和许可；不把“可申请”等同于“已开放”。</td></tr>
+    <tr><td>图表是否自洽</td><td>核对 n、误差定义、检验标注、坐标轴、组间映射及正文数字的一致性。</td></tr>
+    <tr><td>是否存在需作者确认的异常</td><td>只报告可在 PDF 中定位的线索，并给出最小核验请求；不作学术不端定性。</td></tr>
+  </table>
+
+  <div class="callout">
+    <div class="title">结论措辞约定</div>
+    <p><strong>已核验</strong>：提供的 PDF 或补充材料直接支持；<strong>部分满足</strong>：有信息但不完整；
+    <strong>待补强</strong>：当前材料无法复核；<strong>需作者确认</strong>：必须依赖外部信息。
+    “未报告”不等于“未执行”，也不等于“数据不存在”。</p>
+  </div>
+</section>
+
+<section class="page page-break">
+  <div class="section-head">
+    <div><div class="section-no">02 / STUDY &amp; DATA</div><h2>研究设计与数据清单</h2></div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <h3>研究设计</h3>
+      <p>{{ r.study.design or "—" }}</p>
+      <h3>数据来源</h3>
+      <ul>{% for x in r.study.data_sources or [] %}<li>{{ x }}</li>{% else %}<li>—</li>{% endfor %}</ul>
+      <h3>样本与分析单位</h3>
+      <p>{{ r.study.sample or "—" }}</p>
+    </div>
+    <div>
+      <h3>暴露 / 分组 / 干预</h3>
+      <p>{{ r.study.exposure or "—" }}</p>
+      <h3>主要结局</h3>
+      <p>{{ r.study.outcomes or "—" }}</p>
+      <h3>作者报告的核心发现</h3>
+      <ul>{% for x in r.study.key_findings or [] %}<li>{{ x }}</li>{% else %}<li>—</li>{% endfor %}</ul>
+    </div>
+  </div>
+
+  <h3>数据资源清单</h3>
+  <table class="data">
+    <tr><th style="width:23%">资源 / 队列</th><th>关键信息</th><th style="width:18%">核验状态</th></tr>
+    {% for x in r.data_inventory or [] %}
+    <tr><td>{{ x.item }}</td><td>{{ x.detail }}</td><td><span class="badge {{ x.status_class or 'na' }}">{{ x.status }}</span></td></tr>
+    {% else %}
+    <tr><td>—</td><td>作者未在正文中提供结构化数据清单。</td><td><span class="badge na">待补强</span></td></tr>
+    {% endfor %}
+  </table>
+
+  <div class="callout warn">
+    <div class="title">样本流的关键核对点</div>
+    <p>本报告重点检查：总样本与各分析样本是否一致；发现/验证队列是否重叠；每个图表的 n 是否对应同一分析集；
+    缺失、剔除、失访和截尾是否解释。PDF 无法替代个体级样本流复核。</p>
+  </div>
+</section>
+
+<section class="page page-break">
+  <div class="section-head">
+    <div><div class="section-no">03 / RUBRIC</div><h2>五维评分说明</h2></div>
+  </div>
+
+  <table class="data">
+    <tr><th style="width:24%">维度</th><th style="width:9%">权重</th><th style="width:10%">得分</th><th>判断依据</th></tr>
+    {% for s in r.scores %}
+    <tr><td>{{ s.name }}</td><td>{{ s.weight }}%</td><td><strong>{{ "%.0f"|format(s.value) }}</strong></td><td>{{ s.note }}</td></tr>
+    {% endfor %}
+    <tr><td><strong>加权总分</strong></td><td>100%</td><td><strong>{{ "%.1f"|format(r.overall_score) }}</strong></td><td>等级 {{ r.grade }}；按统一量表计算。</td></tr>
+  </table>
+
+  <div class="two-col">
+    <div>
+      <h3>为什么不是“真伪判定”</h3>
+      <p>PDF 审查能发现“无法复核”“报告缺口”“数字不一致”和“异常模式”，但不能仅凭排版、统计模糊或图片外观
+      证明造假。真正的不端认定需要原始数据、原始图像、实验记录、代码运行记录和机构调查。</p>
+    </div>
+    <div>
+      <h3>分数的使用方式</h3>
+      <p>A/B 表示材料层面较易复核；C 表示需要实质补充；D 表示关键链条缺失。分数不评价创新性、期刊层级、
+      临床重要性或作者声誉，也不用于论文之间进行简单排名。</p>
+    </div>
+  </div>
+
+  <div class="three-col">
+    <div class="callout ok"><div class="title">高分信号</div><p class="small">数据标识明确、样本流完整、效应量与 CI 齐全、代码可运行、图表可追溯。</p></div>
+    <div class="callout warn"><div class="title">中间信号</div><p class="small">主要来源可识别，但版本、缺失、参数、验证或多重比较说明不完整。</p></div>
+    <div class="callout risk"><div class="title">低分信号</div><p class="small">关键数据/代码无法获得，样本或数字不一致，结论超出可验证范围。</p></div>
+  </div>
+</section>
+
+<section class="page page-break">
+  <div class="section-head">
+    <div><div class="section-no">04 / DATA INTEGRITY</div><h2>数据来源与完整性审计</h2></div>
+  </div>
+
+  <table class="data">
+    <tr><th style="width:20%">审查维度</th><th style="width:12%">状态</th><th style="width:30%">证据定位</th><th>审查判断</th></tr>
+    {% for x in r.data_audit or [] %}
+    <tr><td>{{ x.dimension }}</td><td><span class="badge {{ x.status_class or 'na' }}">{{ x.status }}</span></td><td>{{ x.evidence }}</td><td>{{ x.assessment }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h3>数据链条的三个关键问题</h3>
+  <div class="two-col">
+    <div class="callout">
+      <div class="title">1. 数据从哪里来</div>
+      <p class="small">来源、检索日期、版本、accession、许可与数据使用协议是否足以定位到同一批样本。</p>
+    </div>
+    <div class="callout">
+      <div class="title">2. 哪些样本进入了分析</div>
+      <p class="small">纳排标准、样本重叠、缺失、异常值、批次、派生变量与分母是否明确。</p>
+    </div>
+  </div>
+  <div class="callout">
+    <div class="title">3. 结果能否回到数据</div>
+    <p class="small">每个主图/主表是否有对应的源数据、分析脚本和可复现的过滤条件；补充材料是否真正支持正文结论。</p>
+  </div>
+
+  {% if r.data_note %}
+  <div class="callout warn"><div class="title">本论文的特别说明</div><p>{{ r.data_note }}</p></div>
+  {% endif %}
+</section>
+
+<section class="page page-break">
+  <div class="section-head">
+    <div><div class="section-no">05 / STATISTICS</div><h2>统计设计与推断审计</h2></div>
+  </div>
+
+  <table class="data">
+    <tr><th style="width:26%">核对项</th><th style="width:12%">状态</th><th>审查判断</th></tr>
+    {% for x in r.stats_audit or [] %}
+    <tr><td>{{ x.item }}</td><td><span class="badge {{ x.status_class or 'na' }}">{{ x.status }}</span></td><td>{{ x.assessment }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <div class="two-col">
+    <div>
+      <h3>本报告重点检查</h3>
+      <ul>
+        <li>主要结局与探索性分析是否区分；</li>
+        <li>效应量、95% CI 与 P 值是否同时报告；</li>
+        <li>多重比较、亚组和模型选择是否校正；</li>
+        <li>生存分析的比例风险、截尾与时间零是否合理；</li>
+        <li>预测模型是否独立验证并报告校准；</li>
+        <li>敏感性分析与关键假设是否可见。</li>
+      </ul>
+    </div>
+    <div class="callout warn">
+      <div class="title">统计结论的阅读边界</div>
+      <p class="small">P &lt; 0.05 不等于效应重要；训练集交叉验证不等于外部验证；显著性筛选后的基因签名不等于可临床使用的生物标志物。
+      若原文未报告某些诊断，本报告只标记“待补强”，不推断作者未做。</p>
+    </div>
+  </div>
+
+  {% if r.stats_note %}
+  <div class="callout"><div class="title">本论文的统计要点</div><p>{{ r.stats_note }}</p></div>
+  {% endif %}
+</section>
+
+<section class="page page-break">
+  <div class="section-head">
+    <div><div class="section-no">06 / REPRODUCIBILITY</div><h2>可重复性与代码审计</h2></div>
+  </div>
+
+  <table class="data">
+    <tr><th style="width:24%">核对项</th><th style="width:12%">状态</th><th>审查判断</th></tr>
+    {% for x in r.repro_audit or [] %}
+    <tr><td>{{ x.item }}</td><td><span class="badge {{ x.status_class or 'na' }}">{{ x.status }}</span></td><td>{{ x.assessment }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <div class="two-col">
+    <div>
+      <h3>可复现性阶梯</h3>
+      <ol>
+        <li>数据可定位（来源/accession）；</li>
+        <li>处理步骤可读（纳排/变换/参数）；</li>
+        <li>代码可运行（依赖/版本/入口）；</li>
+        <li>结果可对齐（图表/数字/随机种子）；</li>
+        <li>环境可重建（容器/锁文件/会话信息）。</li>
+      </ol>
+    </div>
+    <div class="callout warn">
+      <div class="title">“可申请”不是“可复现”</div>
+      <p class="small">受控访问数据可以合法地不公开，但作者仍应提供变量字典、派生逻辑、分析代码和足够的结果摘要，
+      使独立研究者能够判断结论是否由所述数据支持。</p>
+    </div>
+  </div>
+
+  {% if r.repro_note %}
+  <div class="callout"><div class="title">本论文的复现要点</div><p>{{ r.repro_note }}</p></div>
+  {% endif %}
+</section>
+
+<section class="page page-break">
+  <div class="section-head">
+    <div><div class="section-no">07 / FIGURES &amp; TABLES</div><h2>图表与结果一致性</h2></div>
+    <div class="tiny">可见图 {{ r.figure_audit.count or "—" }} · 表 {{ r.figure_audit.table_count or "—" }}</div>
+  </div>
+
+  <p>{{ r.figure_audit.summary or "—" }}</p>
+
+  <table class="data">
+    <tr><th style="width:24%">核对项</th><th style="width:12%">状态</th><th>审查判断</th></tr>
+    {% for x in r.figure_audit.checks or [] %}
+    <tr><td>{{ x.item }}</td><td><span class="badge {{ x.status_class or 'na' }}">{{ x.status }}</span></td><td>{{ x.assessment }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <div class="callout">
+    <div class="title">图表审查的边界</div>
+    <p class="small">本报告只依据 PDF 中可见的标注、数字与排版一致性作判断。未对原始图像做像素级取证；
+    如发现裁剪、重复区域、亮度异常或拼接痕迹，应调取原始图像与实验记录复核，不能仅凭截图定性。</p>
+  </div>
+
+  {% if r.figure_note %}
+  <div class="callout warn"><div class="title">本论文的图表要点</div><p>{{ r.figure_note }}</p></div>
+  {% endif %}
+</section>
+
+<section class="page page-break">
+  <div class="section-head">
+    <div><div class="section-no">08 / FINDINGS</div><h2>优先发现与证据</h2></div>
+  </div>
+
+  {% for f in r.findings or [] %}
+  <div class="finding">
+    <div class="finding-head">
+      <span class="badge {{ f.priority|lower }}">{{ f.priority }}</span>
+      <span class="tiny">{{ f.category }}</span>
+      <span class="title">{{ f.title }}</span>
+    </div>
+    <div class="finding-body">
+      <div class="row"><div class="key">证据</div><div>{{ f.evidence }}</div></div>
+      <div class="row"><div class="key">影响</div><div>{{ f.impact }}</div></div>
+      <div class="row"><div class="key">建议</div><div>{{ f.action }}</div></div>
+      {% if f.uncertainty %}<div class="row"><div class="key">不确定性</div><div>{{ f.uncertainty }}</div></div>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <h3>优势</h3>
+  <ul>{% for x in r.strengths or [] %}<li>{{ x }}</li>{% endfor %}</ul>
+</section>
+
+<section class="page page-break">
+  <div class="section-head">
+    <div><div class="section-no">09 / ACTION PLAN</div><h2>行动清单与局限</h2></div>
+  </div>
+
+  <table class="data">
+    <tr><th style="width:12%">时间</th><th style="width:58%">动作</th><th>交付物</th></tr>
+    {% for x in r.action_plan or [] %}
+    <tr><td>{{ x.timeline }}</td><td>{{ x.action }}</td><td>{{ x.deliverable }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <div class="two-col">
+    <div>
+      <h3>本报告的局限</h3>
+      <ul>{% for x in r.limitations or [] %}<li>{{ x }}</li>{% endfor %}</ul>
+    </div>
+    <div class="callout warn">
+      <div class="title">建议作者保留的复核材料</div>
+      <ul class="small">
+        <li>样本流图、纳排清单与变量字典；</li>
+        <li>主图/主表的源数据与生成脚本；</li>
+        <li>软件会话信息、随机种子与参数文件；</li>
+        <li>原始图像、原始胶/切片/流式文件；</li>
+        <li>伦理批件、知情同意与数据使用协议。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout ok">
+    <div class="title">最终结论</div>
+    <p>{{ r.verdict }}</p>
+    <p class="small" style="margin-bottom:0">本报告为 AI 辅助的数据与报告规范审查，供作者自查、学院材料准备和同行复核使用；
+    不替代机构调查、统计审稿或原始数据审计。</p>
+  </div>
+</section>
+
+<section class="page page-break">
+  <div class="section-head">
+    <div><div class="section-no">10 / EVIDENCE LOCATOR</div><h2>证据定位表</h2></div>
+  </div>
+
+  <table class="data">
+    <tr><th style="width:10%">PDF页</th><th style="width:22%">位置</th><th>原文摘录 / 证据</th></tr>
+    {% for x in r.evidence or [] %}
+    <tr><td>{{ x.page }}</td><td>{{ x.section }}</td><td><div class="quote">{{ x.quote }}</div></td></tr>
+    {% endfor %}
+  </table>
+
+  {% if r.appendix_note %}
+  <div class="callout"><div class="title">附注</div><p>{{ r.appendix_note }}</p></div>
+  {% endif %}
+
+  <div class="footer-note">
+    报告编号 {{ r.report_id }} · 生成日期 {{ r.review_date }} · 评分量表 scientific-paper-audit v1.0<br>
+    证据页码按 PDF 文件页序，不等同于期刊印刷页码。引用仅用于审查定位，版权归原作者及出版方所有。
+  </div>
+</section>
+
+</body>
+</html>

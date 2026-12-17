@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scientific Paper Integrity Audit"
+  short_description: "Formal non-scoring research-integrity self-audit PDF"
+  default_prompt: "Generate a formal Chinese research-integrity self-audit report for this published paper, including a data/resource inventory table, PDF evidence locators, and a bounded no-fabrication conclusion."

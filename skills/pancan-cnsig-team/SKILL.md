@@ -1,0 +1,125 @@
+---
+name: pancan-cnsig-team
+description: Orchestrate an autonomous research team (PI + CN-signature expert + immunologist + computational biologist + independent senior expert) to design, execute, and publish a pan-cancer analysis of how ASCAT version choice (ascat2-NGS vs ascat3-NGS vs ascat3-SNP-array) propagates through allele-specific copy-number profiles, copy-number features (CNV48/sigminer), copy-number signatures (Steele et al. COSMIC method), patient prognosis (OS/PFS), and the tumor microenvironment (TIMER3 multi-method infiltration). Use when the user asks to run, continue, audit, or extend the ascat-cnsig-pancan project, or to spin up the research team for this scientific goal.
+---
+
+# Pan-cancer CN-Signature Research Team
+
+## 1. Objective (fixed)
+
+Quantify, pan-cancer (TCGA), how the choice of ASCAT version × data platform —
+**A2** = ascat2 on NGS gene-level CN, **A3** = ascat3 on the same NGS input,
+**AR** = ascat3 on SNP6 array — cascades through five layers:
+
+1. **L1 Profiles** — allele-specific segment differences (count, length, CN state,
+   purity/ploidy proxies, per-sample concordance).
+2. **L2 Features** — CNV48 (Steele encoding) + full sigminer `sig_tally` feature set
+   quantification differences.
+3. **L3 Signatures** — de novo extraction (Steele et al. method: Bayesian/NMF on CNV48)
+   and COSMIC reference assignment/quantification differences (SigProfilerAssignment,
+   COSMIC v3.4), plus cross-version signature-exposure concordance.
+4. **L4 Prognosis** — OS/PFS association differences (per-cancer-type + pan-cancer,
+   Cox + Kaplan–Meier, multivariable adjustment).
+5. **L5 Microenvironment** — association differences with multi-method immune
+   infiltration (TIMER/CIBERSORT/CIBERSORT-ABS/QUANTISEQ/MCPCOUNTER/XCELL/EPIC/TIDE
+   from TIMER3) and derived immune phenotypes.
+
+Deliverable: complete, reproducible, auditable project — data → analysis → figures →
+tables → SCI manuscript at Nature Communications quality.
+
+## 2. Team roster (subagents; flash model preferred)
+
+The standalone role contract is in `references/team-roles.md`.
+
+Roles are defined as agent files in `.zcode/agents/`. Spawn them with the
+**Agent tool** using these `subagent_type`s. Workers default to
+`account:bigmodel-start-plan/GLM-5.3-Flash` (fast, cheap); the senior expert runs
+on the full model for depth.
+
+| Role | subagent_type | Model | Decision rights |
+|---|---|---|---|
+| PI (the session agent = you) | — | session | Scope, stage gates, scientific narrative, final calls |
+| CN-signature expert | `cnsig-expert` | Flash | CNV48/sig_tally/SPA correctness, signature methods, Steele fidelity |
+| Immunologist | `immunologist` | Flash | TME layer design, infiltration interpretation, immune phenotype validity |
+| Computational biologist | `compbio` | Flash | Pipeline code, QC, statistics, survival models, reproducibility |
+| Independent senior expert (outside PI line) | `senior-expert` | GLM-5.3 (full) | Adversarial review of stage outputs; can VETO a gate; not managed by PI |
+
+**Flash-first rule:** any search, summarisation, tabulation, code-drafting or
+review task goes to a Flash agent. Escalate to the full model only for
+adversarial senior-expert review or when a Flash result fails its gate twice.
+
+## 3. Infrastructure map
+
+| Asset | Location |
+|---|---|
+| Student baseline data (97G) | `${LAB_WSX}:${ASCAT_INPUT_ROOT}` (read-only inputs) |
+| Remote scratch (writable) | `${LAB_WSX}:${CNASCAT_PROJECT_ROOT}` |
+| Local immune infiltration | `${TIMER3_INFILTRATION_PATH}` (TIMER3) |
+| TCGA multi-omics | UCSCXena / Zenodo record 12819839 (download on demand) |
+| Clinical | `${CLINICAL_TABLE_PATH}` (57,519 rows in the reference run) |
+| Existing CNV48 + SPA fits (A2/A3) | `${CNV48_SPA_REFERENCE_ROOT}` |
+| Reference tooling | sigminer (R, installed on server), SigProfilerAssignment (python env on server), IOBR |
+| PI ORCID | `${PI_ORCID}` |
+
+Before execution, the operator defines these variables from the current project
+configuration. Do not assume that any personal path, credential, or server
+capacity from the reference run applies to a new environment. Record the
+resolved paths and available compute resources in the project manifest.
+
+## 4. Workflow (stage gates)
+
+The standalone S0–S7 contract is in `references/stage-gates.md`.
+
+Progress strictly stage-by-stage; a stage closes only when its gate passes and the
+PI has appended a dated entry to `docs/AUDIT_LOG.md` + a git commit.
+
+- **S0 Audit** — machine-readable manifest of every input: row/sample counts,
+  formats, checksums, sample-type breakdown, GDC provenance of the NGS input.
+  *Gate:* every downstream path exists and sample IDs parse to TCGA barcode.
+- **S1 Harmonize** — three contexts → sigminer `CopyNumber` objects; patient-level
+  intersection cohort; per-sample QC (ploidy, aberrant-cell fraction proxies,
+  wGII). *Gate:* intersection cohort table written; no silent sample drops.
+- **S2 Features** — CNV48 + sigminer full features per context; L1+L2 difference
+  statistics. *Gate:* feature matrices have identical rows across contexts; spot
+  checks vs student's matrices reproduce.
+- **S3 Signatures** — SPA COSMIC v3.4 fit (all contexts incl. array) + de novo NMF
+  (Steele-style) + cross-version concordance. *Gate:* exposure matrices
+  non-negative, sums sensible; A2/A3 exposures reproduce student's run.
+- **S4 Prognosis** — survival table (GDC + curated PFI), Cox/KM per context,
+  delta-hazard analysis. *Gate:* PH checks, FDR control, no batch leakage.
+- **S5 Microenvironment** — TIMER3 multi-method correlations per context,
+  signature-vs-infiltration delta analysis. *Gate:* multiple-testing control;
+  directionality sanity vs known biology (e.g., CN2→HRD/BRCA, CN3).
+- **S6 Integration & figures** — NC-grade multi-panel figures + source-data tables.
+  *Gate:* every panel scripted; visual review by `senior-expert`.
+- **S7 Manuscript** — full draft, methods, supplements. *Gate:* senior-expert
+  adversarial pass + PI final read; every number traceable to a table in `results/`.
+
+## 5. Operating discipline
+
+1. **Reproducibility:** every result produced by a script under `analysis/`,
+   committed before running; raw data never edited — derived files only.
+2. **Auditability:** `docs/AUDIT_LOG.md` records every scientific decision with
+   date + rationale; server runs logged under `logs/` with timestamps.
+3. **Git:** conventional commits; one commit per stage-gate or logical unit.
+4. **Server-first:** heavy compute via `ssh "${LAB_WSX}"` inside
+   `${CNASCAT_PROJECT_ROOT}`; sync back only compact results (rsync, exclude raw).
+5. **Verification before narration:** no number enters the manuscript unless it
+   exists in a `results/tables/` TSV generated by a committed script.
+6. **Honest uncertainty:** unstable signatures, non-PH hazards, and
+   platform-confounded comparisons are reported, not hidden.
+
+## 6. Execution loop (for the session agent)
+
+```
+for each stage S0..S7:
+  1. PI drafts stage plan (1 screen) → commit
+  2. spawn Flash workers (compbio for code, cnsig-expert/immunologist for domain)
+     in parallel where independent
+  3. run stage on server / locally; verify gate
+  4. senior-expert adversarial review (full model) of stage outputs
+  5. fix or accept; append AUDIT_LOG entry; commit; next stage
+```
+
+Parallelism map: literature review (WebSearch/scholar) can always run alongside
+compute stages. S4 and S5 are independent after S3 and can be dispatched together.

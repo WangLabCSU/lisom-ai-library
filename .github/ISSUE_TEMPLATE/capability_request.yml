@@ -1,0 +1,37 @@
+name: Capability request
+description: Propose a reusable AI capability or report a module gap
+title: "[capability] "
+labels: ["capability"]
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Scenario
+      description: What task should a team member accomplish?
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Capability kind
+      options:
+        - Skill
+        - Component
+        - MCP
+        - Agent
+        - Prompt
+        - Workflow
+    validations:
+      required: true
+  - type: textarea
+    id: contract
+    attributes:
+      label: Inputs, outputs, and acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Permissions, dependencies, data sensitivity, and upstream license
+    validations:
+      required: true

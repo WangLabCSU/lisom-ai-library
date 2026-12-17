@@ -1,0 +1,25 @@
+{
+  "name": "evidence-level-ranker",
+  "version": "0.1.0",
+  "maturity": "usable",
+  "description": "Rank biomedical literature by evidence strength, methodological quality, validation depth, and citation role within an explicit comparison frame.",
+  "permissions": [],
+  "entrypoints": ["SKILL.md"],
+  "python_dependencies": [],
+  "external_requirements": [],
+  "license": "MIT",
+  "upstream": "https://github.com/WangLabCSU/medical-research-skills",
+  "upstream_path": "awesome-med-research-skills/Evidence Insight/evidence-level-ranker",
+  "upstream_commit": "80ff0086d9367fb727d4fb1f229c0273841ab5fc",
+  "license_file": "LICENSE",
+  "curation": {
+    "status": "reviewed",
+    "reviewed_on": "2026-12-17",
+    "scope": "Pure prompt/reference skill; no executable code, network access, or project-specific dependencies.",
+    "adaptations": [
+      "Added MIT frontmatter metadata and the upstream LICENSE.",
+      "Corrected three reference paths absent from the pinned upstream directory to the equivalent bundled evidence-family, methodological-quality, and validation-depth modules."
+    ]
+  },
+  "update_policy": "review-upstream-references-and-regression-cases"
+}

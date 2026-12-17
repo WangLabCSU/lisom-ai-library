@@ -1,0 +1,22 @@
+{
+  "name": "reference-integrity-checker",
+  "version": "0.1.0",
+  "maturity": "usable",
+  "description": "Review manuscript citation integrity by matching claims to sources and flagging overextension, quote drift, second-hand citation, and severity.",
+  "permissions": [],
+  "entrypoints": ["SKILL.md"],
+  "python_dependencies": [],
+  "external_requirements": [],
+  "license": "MIT",
+  "upstream": "https://github.com/WangLabCSU/medical-research-skills",
+  "upstream_path": "awesome-med-research-skills/Academic Writing/reference-integrity-checker",
+  "upstream_commit": "80ff0086d9367fb727d4fb1f229c0273841ab5fc",
+  "license_file": "LICENSE",
+  "curation": {
+    "status": "reviewed",
+    "reviewed_on": "2026-12-17",
+    "scope": "Pure prompt/reference skill; no executable code, network access, or project-specific dependencies.",
+    "adaptations": []
+  },
+  "update_policy": "review-upstream-references-and-regression-cases"
+}

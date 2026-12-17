@@ -1,0 +1,27 @@
+{
+  "name": "pancan-cnsig-team",
+  "version": "0.1.0",
+  "maturity": "experimental",
+  "description": "Stage-gated pan-cancer allele-specific copy-number and mutational-signature research workflow.",
+  "permissions": ["network", "ssh", "compute", "subagents"],
+  "entrypoints": ["SKILL.md"],
+  "python_dependencies": [],
+  "external_requirements": ["R with sigminer/NMF/maftools", "SigProfilerAssignment", "configured .zcode/agents role files", "SSH access to an approved compute cluster"],
+  "license": "Apache-2.0",
+  "license_file": "LICENSE",
+  "update_policy": "review-scientific-methods",
+  "components": [
+    {
+      "name": "stage-gates",
+      "description": "Reusable S0-S7 scientific analysis stage-gate contract.",
+      "entrypoints": ["references/stage-gates.md"],
+      "permissions": []
+    },
+    {
+      "name": "team-roles",
+      "description": "PI, domain expert, computational biologist and independent reviewer role contract.",
+      "entrypoints": ["references/team-roles.md"],
+      "permissions": ["subagents"]
+    }
+  ]
+}

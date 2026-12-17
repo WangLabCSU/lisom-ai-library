@@ -1,0 +1,16 @@
+{
+  "name": "blind-skill-comparator",
+  "kind": "agent",
+  "version": "0.1.0",
+  "maturity": "usable-with-dependencies",
+  "description": "Blindly compare two task outputs and return an evidence-based rubric and winner.",
+  "permissions": ["filesystem"],
+  "entrypoints": ["AGENT.md"],
+  "python_dependencies": [],
+  "external_requirements": ["Two sanitized output files or directories", "original task prompt", "optional expectation list", "writable result path"],
+  "license": "AGPL-3.0",
+  "upstream": "https://github.com/ShixiangWang/wisp-science",
+  "upstream_commit": "96f7c671a22e20b5407c481175c371c5c503ee7e",
+  "upstream_path": "skills/skill-creator/agents/comparator.md",
+  "update_policy": "review-rubric-and-blindness-contract"
+}

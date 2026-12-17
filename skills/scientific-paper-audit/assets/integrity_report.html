@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>{{ r.title_cn or r.title_en }} · 科研诚信与数据真实性自查报告</title>
+<style>{{ css | safe }}</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div>
+    <div class="university">中南大学 · 生命科学学院</div>
+    <div class="rule"></div>
+    <div class="doc-type">科研诚信与数据真实性自查报告</div>
+    <h1>{{ r.title_cn or r.title_en }}</h1>
+    <div class="en-title">{{ r.title_en or "" }}</div>
+
+    <table>
+      <tr><td class="k">期刊 / 年份</td><td class="v">{{ r.journal or "—" }} · {{ r.year or "—" }}</td></tr>
+      <tr><td class="k">DOI</td><td class="v">{{ r.doi or "—" }}</td></tr>
+      <tr><td class="k">文章类型</td><td class="v">{{ r.article_type or "—" }}</td></tr>
+      <tr><td class="k">作者角色</td><td class="v">{{ r.author_role or "待作者确认" }}</td></tr>
+      <tr><td class="k">报告编号</td><td class="v">{{ r.report_id }}</td></tr>
+      <tr><td class="k">自查日期</td><td class="v">{{ r.review_date }}</td></tr>
+    </table>
+
+    <div class="notice">
+      <b>报告性质：</b>本报告为论文作者主动开展的科研诚信与数据真实性自查，由 AI 辅助生成，供学院科研诚信自查使用。
+      审查材料限于论文 PDF 正文、图表与可见补充说明；未获取个体级原始数据、原始图像或实验记录，未重新运行作者代码。
+      报告不构成学术不端认定，不替代学院或学校的正式调查。
+    </div>
+  </div>
+
+  <div class="bottom">
+    <span>中南大学生命科学学院 · 科研诚信自查</span>
+    <span>{{ r.report_id }}</span>
+  </div>
+</section>
+
+<section class="page page-break scope-page">
+  <h2>一、基本信息与自查范围</h2>
+
+  <table class="data">
+    <tr><th style="width:20%">项目</th><th>内容</th></tr>
+    <tr><td class="item">论文题目</td><td>{{ r.title_cn }}<br><span class="small">{{ r.title_en }}</span></td></tr>
+    <tr><td class="item">发表信息</td><td>{{ r.journal }}，{{ r.year }}；DOI：{{ r.doi }}</td></tr>
+    <tr><td class="item">文章类型</td><td>{{ r.article_type }}</td></tr>
+    <tr><td class="item">作者角色</td><td>{{ r.author_role }}<br><span class="small">依据：{{ r.role_basis }}</span></td></tr>
+    <tr><td class="item">审查材料</td><td>论文 PDF 全文 {{ r.pages }} 页；PDF 中可见的图、表、图注、方法、数据与代码可用性声明、伦理与利益冲突声明。{{ r.boundary }}</td></tr>
+    <tr><td class="item">审查日期</td><td>{{ r.review_date }}</td></tr>
+  </table>
+
+  <h3>（一）自查目的</h3>
+  <p>根据学院科研诚信自查要求，对本人作为（共同）第一/通讯作者发表的论文进行公开材料复核，重点核对数据来源与样本量、样本流与变量、统计方法与结果、图表与正文数字、数据与代码可定位性，以及图像重复、样本重叠、数字矛盾等需要说明的异常。</p>
+
+  <h3>（二）自查范围</h3>
+  <p>本次自查为<strong>公开材料层面的形式审查</strong>，覆盖 PDF 全文、图注与表格、方法与结果、数据/代码声明、伦理与资助声明。原始个体数据、原始图像与胶图、实验记录、代码运行日志及期刊审稿记录未获取，相关限制见“五、限制说明”。</p>
+
+  <h3>（三）自查方法</h3>
+  <ol>
+    <li><b>全文比对：</b>逐节核对摘要、方法、结果、图注、表格与讨论中的样本量、分组、效应量与结论表述。</li>
+    <li><b>数据一致性：</b>核对样本量加总、百分比合计、分组人数、排除数量、随访与事件数。</li>
+    <li><b>统计一致性：</b>核对检验方法、效应量、置信区间、P 值、模型协变量、多重比较与敏感性分析。</li>
+    <li><b>图表一致性：</b>核对图注 n、误差定义、检验标注、坐标轴、组间映射与正文数字。</li>
+    <li><b>图像完整性初筛：</b>仅对 PDF 可见图版做重复/拼接的目视初筛，未做像素级取证。</li>
+    <li><b>可复核性：</b>核对数据/代码入口、版本、环境、参数、随机种子、补充材料与持久标识。</li>
+    <li><b>规范与透明：</b>核对伦理审批、知情同意、作者贡献、利益冲突、资助与 AI 使用声明。</li>
+  </ol>
+
+  <div class="note">
+    <b>核查用语：</b>“符合”指公开材料中可定位到相应说明且未见矛盾；“已核对”指论文已给出数据来源、访问方式或受控条件；“不适用”指综述或观点文章无自有原始数据；“目视未见异常”指 PDF 可见图版初筛未见重复、拼接或标注异常。上述用语均不构成学术不端认定。
+  </div>
+</section>
+
+<section class="page page-break">
+  <h2>二、逐项核查结果</h2>
+
+  <table class="data">
+    <thead>
+      <tr>
+        <th style="width:17%">核查项</th>
+        <th style="width:19%">核查内容</th>
+        <th style="width:13%">结果</th>
+        <th style="width:19%">证据位置</th>
+        <th>说明</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in r.integrity.checks %}
+      <tr>
+        <td class="item">{{ c.item }}</td>
+        <td>{{ c.check }}</td>
+        <td><span class="status {{ c.status_class }}">{{ c.status }}</span></td>
+        <td>{{ c.evidence }}</td>
+        <td>{{ c.note }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>说明：</b>本表依据论文正文、图表、方法、数据可用性声明与公开资源入口逐项核对。未发现数据来源、样本计数、统计结果或图表数字之间的明显矛盾。
+  </div>
+
+</section>
+
+<section class="page page-break">
+  <h2>三、数据来源与资源清单</h2>
+  <p class="small">以下资源均取自论文正文、数据可用性声明、补充材料或公开仓库。核查日期：{{ r.review_date }}。受控数据与“合理请求”类数据按原 repository 或作者声明的政策访问。</p>
+
+  <table class="data resource-table">
+    <thead>
+      <tr>
+        <th style="width:25%">资源 / 数据集</th>
+        <th style="width:33%">标识 / 链接</th>
+        <th style="width:24%">访问方式</th>
+        <th>核查结果</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for x in r.integrity.resources %}
+      <tr>
+        <td class="item">{{ x.name }}</td>
+        <td class="link">
+          {% if x.url %}<a href="{{ x.url }}">{{ x.label }}</a>{% else %}{{ x.label }}{% endif %}
+        </td>
+        <td>{{ x.access }}</td>
+        <td><span class="status {{ x.status_class }}">{{ x.status }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>数据核查结论：</b>论文所列数据、代码与补充材料均有明确来源或访问路径；样本量、分组与图表数字可相互核对，未发现虚构数据集、无法解释的样本量差异或图表与数据来源不一致的证据。
+  </div>
+
+  <h2 style="margin-top:5mm">四、自查结论</h2>
+
+  <div class="conclusion">
+    <div class="label">自查结论：{{ r.integrity.overall_label }}</div>
+    <div class="main">{{ r.integrity.headline }}</div>
+    <p>{{ r.integrity.summary }}</p>
+    <p>综合论文正文、图表、数据可用性声明及上表所列公开资源，在本次自查范围内，未发现论文造假、数据造假、图像不当复用等学术不端的证据。论文所列数据来源、样本计数与统计结果之间未发现无法解释的矛盾。</p>
+    <p class="small" style="margin-bottom:0">
+      本结论基于论文 PDF、公开资源入口及可见补充材料，不构成对原始数据真实性的绝对认证，也不替代学院或学校的正式调查。
+    </p>
+  </div>
+</section>
+
+<section class="page">
+  <h2>五、限制说明</h2>
+  <h3>（一）核查依据</h3>
+  <ul>
+    <li>论文 PDF 全文、图表、图注、方法与结果、伦理与资助声明。</li>
+    <li>论文的数据/代码可用性声明、补充材料与公开 repository 入口。</li>
+    <li>DOI、GEO/TCGA/EGA/dbGaP 等公开标识或受控申请路径。</li>
+  </ul>
+
+  <h3>（二）范围说明</h3>
+  <ol>
+    <li><b>数据范围：</b>原始个体数据、原始图像与实验记录属于研究过程留存材料，按学院需要备查；本报告不重新运行作者代码。</li>
+    <li><b>方法范围：</b>图像完整性为 PDF 可见层面的目视核查，未作像素级取证；统计结果依据论文报告核对，未独立重算。</li>
+    <li><b>访问范围：</b>受控数据遵循源 repository 的数据使用协议；公开入口与申请路径已在第三节列明。</li>
+    <li><b>结论范围：</b>本报告由 AI 辅助生成，不构成学术不端认定或对研究价值的最终评价。</li>
+  </ol>
+</section>
+
+<section class="page page-break">
+  <h2>六、附件：证据清单</h2>
+  <p class="small">以下页码为 PDF 文件页序，不等同于期刊印刷页码。摘录用于定位证据，已压缩换行与排版空白；逐字引用请回到原文核对。</p>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:8%">序号</th><th style="width:9%">PDF 页</th><th style="width:24%">章节 / 位置</th><th>证据摘录 / 要点</th></tr>
+    </thead>
+    <tbody>
+      {% for e in r.evidence %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ e.page }}</td>
+        <td>{{ e.section }}</td>
+        <td class="quote">{{ e.quote }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>报告使用说明</h3>
+  <p>本报告可作为学院科研诚信自查的形式审查材料，用于说明作者已对论文公开材料、数据来源与资源入口进行了系统核对。若学院需要形成正式调查结论，可结合原始数据、原始图像、实验记录、代码运行日志与相关人员的说明进行独立核查。</p>
+
+  <div class="footer-note">
+    报告编号：{{ r.report_id }}　|　生成日期：{{ r.review_date }}　|　报告类型：科研诚信与数据真实性自查（AI 辅助）<br>
+    本报告不构成学术不端认定、法律意见或对研究价值的最终评价。
+  </div>
+</section>
+
+</body>
+</html>

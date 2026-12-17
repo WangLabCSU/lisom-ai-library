@@ -1,0 +1,29 @@
+name: Module bug
+description: Report a reproducible problem with a module or CLI
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: module
+    attributes:
+      label: Module and version
+      placeholder: pubmed-search 0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction command and environment
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted logs
+      description: Remove credentials, personal paths, and sensitive data.

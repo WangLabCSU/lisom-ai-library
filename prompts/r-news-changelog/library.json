@@ -1,0 +1,16 @@
+{
+  "name": "r-news-changelog",
+  "kind": "prompt",
+  "version": "0.1.0",
+  "maturity": "usable-with-dependencies",
+  "description": "Generate an R package NEWS.md entry from a version range's commits and diff evidence.",
+  "permissions": [],
+  "entrypoints": ["prompt.md"],
+  "python_dependencies": [],
+  "external_requirements": ["Caller supplies package, version, commits, changed files, and diff summary"],
+  "license": "GPL-3.0",
+  "upstream": "https://github.com/WangLabCSU/SigBridgeR",
+  "upstream_commit": "f3812710c983269fd54e668e1bc3b51c8bebcfaf",
+  "upstream_path": ".github/prompts/news-changelog.md",
+  "update_policy": "review-changelog-contract-and-attribution"
+}

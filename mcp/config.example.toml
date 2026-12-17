@@ -1,0 +1,17 @@
+# Merge selected managed servers into your local MCP configuration.
+# Export LISOM_AI_LIBRARY_ROOT, LISOM_MCP_ROOT, LISOM_MCP_URL, and LISOM_MCP_TOKEN first.
+# Never commit resolved credentials or host-specific paths.
+
+[mcp_servers.lisom-catalog]
+command = "python3"
+args = ["${LISOM_AI_LIBRARY_ROOT}/mcp/servers/lisom_catalog/server.py"]
+
+[mcp_servers.filesystem]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-filesystem", "${LISOM_MCP_ROOT}"]
+
+[mcp_servers.remote-http]
+url = "${LISOM_MCP_URL}"
+
+[mcp_servers.remote-http.http_headers]
+Authorization = "Bearer ${LISOM_MCP_TOKEN}"

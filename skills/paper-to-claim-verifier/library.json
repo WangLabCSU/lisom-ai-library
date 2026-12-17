@@ -1,0 +1,22 @@
+{
+  "name": "paper-to-claim-verifier",
+  "version": "0.1.0",
+  "maturity": "usable",
+  "description": "Check whether a biomedical claim is supported by its cited sources and identify citation drift, overstatement, context mismatch, or causal inflation.",
+  "permissions": [],
+  "entrypoints": ["SKILL.md"],
+  "python_dependencies": [],
+  "external_requirements": [],
+  "license": "MIT",
+  "upstream": "https://github.com/WangLabCSU/medical-research-skills",
+  "upstream_path": "awesome-med-research-skills/Evidence Insight/paper-to-claim-verifier",
+  "upstream_commit": "80ff0086d9367fb727d4fb1f229c0273841ab5fc",
+  "license_file": "LICENSE",
+  "curation": {
+    "status": "reviewed",
+    "reviewed_on": "2026-12-17",
+    "scope": "Pure prompt/reference skill; no executable code, network access, or project-specific dependencies.",
+    "adaptations": []
+  },
+  "update_policy": "review-upstream-references-and-regression-cases"
+}

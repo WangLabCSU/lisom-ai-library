@@ -1,0 +1,29 @@
+{
+  "name": "parse-recovery",
+  "version": "0.1.0",
+  "maturity": "experimental",
+  "description": "Detect, prevent, and recover Claude Code sessions affected by repeated GLM tool-call parse failures.",
+  "permissions": ["session-transcript-read", "process", "filesystem"],
+  "entrypoints": ["SKILL.md", "hooks/parse_fail_guard.sh", "scripts/install.sh", "scripts/uninstall.sh"],
+  "python_dependencies": [],
+  "external_requirements": ["Claude Code session transcript", "python3"],
+  "license": "MIT",
+  "upstream": "https://github.com/WangLabCSU/claude-parse-guard",
+  "upstream_commit": "9426f15f0ce6285e6f1717296c3371b9aa530795",
+  "upstream_path": ".",
+  "update_policy": "review-gateway-failure-evidence",
+  "components": [
+    {
+      "name": "parse-failure-hook",
+      "description": "Inspect a Claude Code transcript and inject mitigation guidance after repeated parse failures.",
+      "entrypoints": ["hooks/parse_fail_guard.sh"],
+      "permissions": ["session-transcript-read", "process"]
+    },
+    {
+      "name": "claude-parse-guard-installer",
+      "description": "Install the hook, recovery skill, and preventive CLAUDE.md block into an isolated Claude config directory.",
+      "entrypoints": ["scripts/install.sh"],
+      "permissions": ["filesystem", "process"]
+    }
+  ]
+}

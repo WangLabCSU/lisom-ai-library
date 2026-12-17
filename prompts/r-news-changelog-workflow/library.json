@@ -1,0 +1,16 @@
+{
+  "name": "r-news-changelog-workflow",
+  "kind": "workflow",
+  "version": "0.1.0",
+  "maturity": "experimental",
+  "description": "Review-only GitHub Actions template for collecting R NEWS evidence and calling a compatible model API.",
+  "permissions": ["filesystem", "network", "process"],
+  "entrypoints": ["README.md", "workflow.yml"],
+  "python_dependencies": [],
+  "external_requirements": ["GitHub Actions runner", "git", "curl", "jq", "model API secret", "human review before merge"],
+  "license": "GPL-3.0",
+  "upstream": "https://github.com/WangLabCSU/SigBridgeR",
+  "upstream_commit": "f3812710c983269fd54e668e1bc3b51c8bebcfaf",
+  "upstream_path": ".github/workflows/AI_updates_NEWS.yml",
+  "update_policy": "review-security-and-release-automation"
+}

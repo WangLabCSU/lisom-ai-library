@@ -1,0 +1,109 @@
+name: Propose R NEWS entry on tag
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  propose-news:
+    if: github.repository == 'OWNER/REPOSITORY'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate release tag and prompt
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]
+          test -f DESCRIPTION
+          test -f .github/prompts/news-changelog.md
+          grep -q '^Package:' DESCRIPTION
+
+      - name: Collect release evidence
+        id: evidence
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          PREV_TAG=$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)
+          if [ -n "$PREV_TAG" ]; then
+            RANGE="$PREV_TAG..$TAG"
+          else
+            RANGE="$TAG"
+          fi
+          git log "$RANGE" --pretty=format:'- %s (%h)' > commits.txt
+          git diff --name-status "$RANGE" > changed_files.txt
+          git diff --stat "$RANGE" > diff_stat.txt
+          VERSION=${TAG#v}
+          PACKAGE=$(awk '/^Package:/ {print $2; exit}' DESCRIPTION)
+          test -n "$PACKAGE"
+          {
+            printf 'version=%s\n' "$VERSION"
+            printf 'package=%s\n' "$PACKAGE"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build model request
+        env:
+          PACKAGE: ${{ steps.evidence.outputs.package }}
+          VERSION: ${{ steps.evidence.outputs.version }}
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          template = Path('.github/prompts/news-changelog.md').read_text()
+          replacements = {
+              '{{PACKAGE}}': os.environ['PACKAGE'],
+              '{{VERSION}}': os.environ['VERSION'],
+              '{{COMMITS}}': Path('commits.txt').read_text(),
+              '{{CHANGED_FILES}}': Path('changed_files.txt').read_text(),
+              '{{DIFF_STAT}}': Path('diff_stat.txt').read_text(),
+          }
+          for placeholder, value in replacements.items():
+              template = template.replace(placeholder, value)
+          if '{{' in template:
+              raise SystemExit('Unresolved prompt placeholder')
+          payload = {
+              'model': 'REVIEWED_MODEL_NAME',
+              'messages': [{'role': 'user', 'content': template}],
+              'stream': False,
+          }
+          Path('model-request.json').write_text(json.dumps(payload))
+          PY
+
+      - name: Request proposed changelog
+        env:
+          NEWS_MODEL_API_KEY: ${{ secrets.NEWS_MODEL_API_KEY }}
+        run: |
+          set -eu
+          test -n "$NEWS_MODEL_API_KEY"
+          curl --fail-with-body --silent --show-error \
+            https://REVIEWED_API_HOST/v1/chat/completions \
+            -H 'Content-Type: application/json' \
+            -H "Authorization: Bearer $NEWS_MODEL_API_KEY" \
+            --data-binary @model-request.json > model-response.json
+          jq -e '.choices[0].message.content | type == "string" and length > 0' \
+            model-response.json >/dev/null
+          jq -r '.choices[0].message.content' model-response.json > proposed-news-entry.md
+
+      - name: Upload review artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: proposed-news-entry
+          path: |
+            proposed-news-entry.md
+            commits.txt
+            changed_files.txt
+            diff_stat.txt
+          retention-days: 14
+          if-no-files-found: error

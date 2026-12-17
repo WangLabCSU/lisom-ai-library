@@ -1,0 +1,16 @@
+{
+  "name": "skill-output-grader",
+  "kind": "agent",
+  "version": "0.1.0",
+  "maturity": "usable-with-dependencies",
+  "description": "Grade skill outputs against explicit expectations with evidence and eval-quality feedback.",
+  "permissions": ["filesystem"],
+  "entrypoints": ["AGENT.md"],
+  "python_dependencies": [],
+  "external_requirements": ["execution transcript", "output directory", "expectation list", "writable parent directory for grading.json"],
+  "license": "AGPL-3.0",
+  "upstream": "https://github.com/ShixiangWang/wisp-science",
+  "upstream_commit": "96f7c671a22e20b5407c481175c371c5c503ee7e",
+  "upstream_path": "skills/skill-creator/agents/grader.md",
+  "update_policy": "review-evidence-standard-and-grading-schema"
+}

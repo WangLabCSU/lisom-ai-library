@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lisom-ai-library"
+version = "0.1.0"
+description = "Reusable, governed AI capabilities for WangLabCSU / LISOM"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{name = "WangLabCSU / LISOM"}]
+dependencies = []
+
+[project.optional-dependencies]
+documents = ["PyMuPDF>=1.24", "Jinja2>=3.1", "requests>=2.31"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+lisom-ai = "lisom_ai_library.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

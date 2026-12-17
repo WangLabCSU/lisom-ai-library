@@ -1,0 +1,27 @@
+{
+  "name": "scientific-paper-audit",
+  "version": "0.1.0",
+  "maturity": "usable-with-dependencies",
+  "description": "Generate bounded Chinese research-integrity self-audit PDF reports with evidence locators.",
+  "permissions": ["filesystem", "browser-process"],
+  "entrypoints": ["scripts/extract_paper.py", "scripts/render_integrity_report.py"],
+  "python_dependencies": ["PyMuPDF", "Jinja2"],
+  "external_requirements": ["Chrome/Chromium"],
+  "license": "Apache-2.0",
+  "license_file": "LICENSE",
+  "update_policy": "review-evidence-contract",
+  "components": [
+    {
+      "name": "pdf-evidence-extractor",
+      "description": "Extract PDF text, metadata, sections and evidence locators.",
+      "entrypoints": ["scripts/extract_paper.py"],
+      "permissions": ["filesystem"]
+    },
+    {
+      "name": "integrity-report-renderer",
+      "description": "Render integrity report JSON into a printable Chinese PDF.",
+      "entrypoints": ["scripts/render_integrity_report.py"],
+      "permissions": ["filesystem", "browser-process"]
+    }
+  ]
+}

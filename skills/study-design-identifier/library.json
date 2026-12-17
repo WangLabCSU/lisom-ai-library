@@ -1,0 +1,22 @@
+{
+  "name": "study-design-identifier",
+  "version": "0.1.0",
+  "maturity": "usable",
+  "description": "Identify the actual biomedical study design from methods, including primary and supportive layers in hybrid papers.",
+  "permissions": [],
+  "entrypoints": ["SKILL.md"],
+  "python_dependencies": [],
+  "external_requirements": [],
+  "license": "MIT",
+  "upstream": "https://github.com/WangLabCSU/medical-research-skills",
+  "upstream_path": "awesome-med-research-skills/Evidence Insight/study-design-identifier",
+  "upstream_commit": "80ff0086d9367fb727d4fb1f229c0273841ab5fc",
+  "license_file": "LICENSE",
+  "curation": {
+    "status": "reviewed",
+    "reviewed_on": "2026-12-17",
+    "scope": "Pure prompt/reference skill; no executable code, network access, or project-specific dependencies.",
+    "adaptations": []
+  },
+  "update_policy": "review-upstream-references-and-regression-cases"
+}

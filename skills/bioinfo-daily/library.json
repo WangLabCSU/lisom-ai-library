@@ -1,0 +1,36 @@
+{
+  "name": "bioinfo-daily",
+  "version": "0.1.0",
+  "maturity": "usable-with-dependencies",
+  "description": "Search PubMed and assemble a Chinese bioinformatics and oncology research digest.",
+  "permissions": ["network", "filesystem"],
+  "entrypoints": ["SKILL.md"],
+  "python_dependencies": ["requests"],
+  "external_requirements": ["NCBI_EMAIL", "NCBI_API_KEY"],
+  "license": "MIT",
+  "upstream": "https://github.com/WangLabCSU/bioinfo-daily-skill",
+  "upstream_commit": "68b94e817492a2b851474e1010f764f5af43cf17",
+  "upstream_path": ".",
+  "update_policy": "review-pubmed-queries-and-output",
+  "components": [
+    {
+      "name": "pubmed-search",
+      "description": "Search high-impact journals for one day of bioinformatics and oncology literature.",
+      "entrypoints": ["scripts/pubmed_search.py"],
+      "permissions": ["network"]
+    },
+    {
+      "name": "pubmed-fetch",
+      "description": "Fetch broad cancer research records for downstream AI classification.",
+      "entrypoints": ["scripts/pubmed_fetch.py"],
+      "permissions": ["network"]
+    },
+    {
+      "name": "topic-search",
+      "description": "Run focused bioinformatics topic searches through the optional OpenClaw CLI.",
+      "entrypoints": ["scripts/search_bioinfo.py"],
+      "permissions": ["network", "process"],
+      "optional_external_requirements": ["openclaw CLI"]
+    }
+  ]
+}

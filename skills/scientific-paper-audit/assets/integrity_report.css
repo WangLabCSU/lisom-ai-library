@@ -1,0 +1,303 @@
+@page {
+  size: A4;
+  margin: 16mm 15mm 15mm 15mm;
+  @top-left {
+    content: "中南大学 生命科学学院 · 科研诚信自查";
+    font-size: 7.5pt;
+    color: #6b7780;
+  }
+  @top-right {
+    content: "报告编号 {{ report_id }}";
+    font-size: 7.5pt;
+    color: #6b7780;
+  }
+  @bottom-right {
+    content: "第 " counter(page) " 页 / 共 " counter(pages) " 页";
+    font-size: 7.5pt;
+    color: #6b7780;
+  }
+}
+
+@page:first {
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-right { content: none; }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  color: #17242e;
+  background: #fff;
+  font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  font-size: 9.2pt;
+  line-height: 1.55;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.page { position: relative; }
+.page-break { break-before: page; }
+
+.scope-page {
+  font-size: 8.9pt;
+  line-height: 1.52;
+}
+
+.scope-page h3 {
+  margin: 2.7mm 0 1mm;
+}
+
+.scope-page table.data {
+  font-size: 7.6pt;
+  line-height: 1.35;
+}
+
+.scope-page .note {
+  font-size: 7.6pt;
+  line-height: 1.45;
+}
+
+.cover {
+  min-height: 263mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: 6mm;
+}
+
+.cover .university {
+  font-family: "Heiti SC", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  font-size: 10pt;
+  letter-spacing: .18em;
+  color: #24465c;
+}
+
+.cover .rule {
+  width: 34mm;
+  height: 1.4mm;
+  background: #b08a45;
+  margin: 5mm 0 16mm;
+}
+
+.cover .doc-type {
+  font-family: "Heiti SC", "PingFang SC", sans-serif;
+  font-size: 20pt;
+  letter-spacing: .08em;
+  color: #142b3a;
+  margin-bottom: 10mm;
+}
+
+.cover h1 {
+  font-family: "Songti SC", "Noto Serif CJK SC", serif;
+  font-size: 17pt;
+  line-height: 1.45;
+  font-weight: 700;
+  margin: 0 0 5mm;
+  max-width: 165mm;
+}
+
+.cover .en-title {
+  font-family: "Times New Roman", "Songti SC", serif;
+  font-size: 9.5pt;
+  line-height: 1.55;
+  color: #4b5b66;
+  max-width: 165mm;
+  margin-bottom: 14mm;
+}
+
+.cover table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.4pt;
+}
+
+.cover td {
+  border-top: .4pt solid #b9c4cb;
+  padding: 1.9mm 2mm;
+  vertical-align: top;
+}
+
+.cover td.k {
+  width: 20%;
+  color: #5d6c76;
+}
+
+.cover td.v {
+  color: #17242e;
+}
+
+.cover .notice {
+  margin-top: 9mm;
+  border: .6pt solid #c7d0d6;
+  background: #f6f8f9;
+  padding: 3mm 4mm;
+  font-size: 7.8pt;
+  line-height: 1.55;
+  color: #40515d;
+}
+
+.cover .bottom {
+  display: flex;
+  justify-content: space-between;
+  border-top: .5pt solid #b9c4cb;
+  padding-top: 4mm;
+  font-size: 8.6pt;
+  color: #4f606b;
+}
+
+h2 {
+  font-family: "Heiti SC", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  font-size: 12pt;
+  color: #142b3a;
+  margin: 0 0 3mm;
+  padding-bottom: 1.5mm;
+  border-bottom: 1pt solid #142b3a;
+  break-after: avoid;
+}
+
+h3 {
+  font-family: "Heiti SC", "PingFang SC", sans-serif;
+  font-size: 9.8pt;
+  color: #1d3b4d;
+  margin: 3.5mm 0 1.2mm;
+  break-after: avoid;
+}
+
+p { margin: 0 0 1.6mm; text-align: justify; }
+ul, ol { margin: 1mm 0 1.6mm 5mm; padding-left: 2.5mm; }
+li { margin-bottom: 0.7mm; }
+
+.small { font-size: 7.8pt; color: #5d6c76; }
+.tiny { font-size: 7.8pt; color: #6b7780; }
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.4mm 0 2.5mm;
+  font-size: 7.8pt;
+  line-height: 1.4;
+}
+
+table.data th {
+  background: #e9eef1;
+  color: #142b3a;
+  font-family: "Heiti SC", "PingFang SC", sans-serif;
+  font-weight: 600;
+  text-align: left;
+  padding: 1.6mm 1.7mm;
+  border: .4pt solid #aebbc4;
+}
+
+table.data td {
+  border: .4pt solid #c4ced5;
+  padding: 1.5mm 1.7mm;
+  vertical-align: top;
+}
+
+table.data thead { display: table-header-group; }
+table.data tr { break-inside: avoid; }
+
+table.data td.item {
+  font-family: "Heiti SC", "PingFang SC", sans-serif;
+  font-size: 7.7pt;
+  color: #142b3a;
+  background: #f7f9fa;
+}
+
+.status {
+  display: inline-block;
+  white-space: nowrap;
+  padding: .2mm 1.7mm;
+  border-radius: 1mm;
+  font-family: "Heiti SC", "PingFang SC", sans-serif;
+  font-size: 7.1pt;
+  font-weight: 600;
+}
+
+.status.pass { color: #155c4f; background: #e1f0eb; }
+.status.partial { color: #7a5415; background: #f7ecd8; }
+.status.risk { color: #7d4a12; background: #f5e2c8; }
+.status.na { color: #56636c; background: #edf1f3; }
+.status.controlled { color: #24465c; background: #e4edf2; }
+
+td.link a {
+  color: #24465c;
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.note {
+  border-left: 2.2mm solid #b08a45;
+  background: #faf7f0;
+  padding: 2.2mm 3.2mm;
+  margin: 2mm 0;
+  font-size: 7.9pt;
+  line-height: 1.5;
+}
+
+.issue {
+  border: .5pt solid #c4ced5;
+  margin: 0 0 3mm;
+  break-inside: avoid;
+}
+
+.issue .head {
+  background: #f1f4f6;
+  padding: 2.4mm 3mm;
+  font-family: "Heiti SC", "PingFang SC", sans-serif;
+  font-weight: 600;
+  color: #142b3a;
+  border-bottom: .4pt solid #c4ced5;
+}
+
+.issue .body { padding: 2.8mm 3mm; }
+.issue .row { display: grid; grid-template-columns: 18mm 1fr; gap: 2mm; margin-bottom: 1.2mm; }
+.issue .key { color: #5d6c76; font-size: 8.2pt; }
+
+.conclusion {
+  border: 1.2pt solid #142b3a;
+  padding: 3.5mm 4mm;
+  margin: 2.5mm 0 3mm;
+  background: #f6f8f9;
+}
+
+.conclusion .label {
+  font-family: "Heiti SC", "PingFang SC", sans-serif;
+  font-size: 10pt;
+  color: #142b3a;
+  margin-bottom: 2.5mm;
+}
+
+.conclusion .main {
+  font-size: 10.2pt;
+  line-height: 1.55;
+  font-weight: 600;
+  color: #142b3a;
+  margin-bottom: 2.5mm;
+}
+
+.quote {
+  font-size: 7.6pt;
+  line-height: 1.42;
+  color: #334651;
+}
+
+.footer-note {
+  margin-top: 3mm;
+  padding-top: 1.5mm;
+  border-top: .4pt solid #c4ced5;
+  font-size: 7pt;
+  color: #6b7780;
+  line-height: 1.6;
+}
+
+.page-label {
+  position: absolute;
+  right: 0;
+  bottom: -8mm;
+  font-size: 7.4pt;
+  color: #7c8890;
+}

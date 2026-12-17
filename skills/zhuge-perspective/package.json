@@ -1,0 +1,30 @@
+{
+  "name": "zhuge-perspective-skill",
+  "version": "1.0.0",
+  "description": "诸葛综合思维操作系统 — 融合8位顶尖思维者心智模型的AI Skill",
+  "main": "SKILL.md",
+  "keywords": [
+    "openclaw",
+    "skill",
+    "zhuge",
+    "perspective",
+    "taleb",
+    "feynman",
+    "munger",
+    "naval",
+    "jobs",
+    "musk",
+    "zhang-yiming",
+    "zhang-xuefeng"
+  ],
+  "author": "WangLabCSU",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/WangLabCSU/zhuge-perspective-skill.git"
+  },
+  "bugs": {
+    "url": "https://github.com/WangLabCSU/zhuge-perspective-skill/issues"
+  },
+  "homepage": "https://github.com/WangLabCSU/zhuge-perspective-skill#readme"
+}

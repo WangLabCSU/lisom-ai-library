@@ -1,0 +1,15 @@
+{
+  "name": "zhuge-perspective",
+  "version": "0.1.0",
+  "maturity": "usable-with-dependencies",
+  "description": "Multi-perspective reasoning workflow that selects complementary mental models for complex decisions.",
+  "permissions": [],
+  "entrypoints": ["SKILL.md"],
+  "python_dependencies": [],
+  "external_requirements": [],
+  "license": "MIT",
+  "upstream": "https://github.com/WangLabCSU/zhuge-perspective-skill",
+  "upstream_commit": "d9f34208db80261f58976fab46fefd717f5db646",
+  "upstream_path": ".",
+  "update_policy": "review-reasoning-framework"
+}
