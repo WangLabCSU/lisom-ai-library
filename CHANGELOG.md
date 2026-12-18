@@ -1,5 +1,12 @@
 # 变更日志
 
+## 资源导航与 PR 独立评审 — 2026-12-18
+
+- 新增独立的 `catalog/resource_lists.json` 与资源导航指南，收录团队 Curated-List 及生信、单细胞、教育、MCP 资源库。
+- README 增加资源导航入口，明确资源清单不能交给 `lisom-ai install`，收录不代表工具质量或安全性已验证。
+- 新增 `catalog/resource_reviews.json`，记录 Curated-List PR #1（Doc2X）的独立评审、商业自荐披露和云处理边界。
+- 扩展贡献指南和模块契约，区分具体 Skill、资源合集和单条资源 PR 的登记方式。
+
 ## 第三方 Skill 导航与使用指引 — 2026-12-18
 
 - 新增 15 个 `reference-only` 外部 Skill 条目，覆盖 Anthropic、OpenAI、K-Dense 科学技能和 wshobson 开发技能。

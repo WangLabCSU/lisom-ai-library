@@ -1,0 +1,150 @@
+[
+  {
+    "id": "wanglabcsu-curated-list",
+    "name": "WangLabCSU/Curated-List",
+    "category": "team",
+    "url": "https://github.com/WangLabCSU/Curated-List",
+    "description": "团队维护的科研、生信、数据库、开发、数据科学、AI 与学习资源导航。",
+    "use_when": "需要找学习路线、软件、数据库或科研工具，而不是安装可执行能力。",
+    "entrypoints": [
+      {
+        "label": "人工智能与机器学习",
+        "url": "https://github.com/WangLabCSU/Curated-List/blob/main/ai_and_machine_learning.md"
+      },
+      {
+        "label": "学术研究与科研工具",
+        "url": "https://github.com/WangLabCSU/Curated-List/blob/main/academic_resources.md"
+      },
+      {
+        "label": "生物信息学工具",
+        "url": "https://github.com/WangLabCSU/Curated-List/blob/main/bioinformatics_tools.md"
+      },
+      {
+        "label": "生物医学数据库",
+        "url": "https://github.com/WangLabCSU/Curated-List/blob/main/databases_and_web.md"
+      },
+      {
+        "label": "学习教程与博客",
+        "url": "https://github.com/WangLabCSU/Curated-List/blob/main/learning_and_blogs.md"
+      }
+    ],
+    "repository": "WangLabCSU/Curated-List",
+    "default_branch": "main",
+    "upstream_commit": "385120f03d05ecab45d74739833927e7ce5ffc01",
+    "license": "MIT",
+    "license_url": "https://github.com/WangLabCSU/Curated-List/blob/385120f03d05ecab45d74739833927e7ce5ffc01/LICENSE",
+    "reviewed_at": "2026-12-18",
+    "status": "reference-only",
+    "notes": "资源链接不等于本库对工具、服务或质量的认可；不要将个人书签生成脚本当作可复用模块。"
+  },
+  {
+    "id": "awesome-bioinformatics",
+    "name": "Awesome Bioinformatics",
+    "category": "bioinformatics",
+    "url": "https://github.com/danielecook/Awesome-Bioinformatics",
+    "description": "按类别整理的生物信息学软件与库导航。",
+    "use_when": "需要广泛寻找生信工具时使用。",
+    "entrypoints": [
+      {
+        "label": "README",
+        "url": "https://github.com/danielecook/Awesome-Bioinformatics/blob/master/README.md"
+      }
+    ],
+    "repository": "danielecook/Awesome-Bioinformatics",
+    "default_branch": "master",
+    "upstream_commit": "9e6930519e145fe237e56dea50b668c86aab0aca",
+    "license": "Not declared in repository metadata",
+    "license_url": "https://github.com/danielecook/Awesome-Bioinformatics",
+    "reviewed_at": "2026-12-18",
+    "status": "reference-only",
+    "notes": "未检测到明确许可证；仅作发现入口，不要批量复制或再分发其清单内容。"
+  },
+  {
+    "id": "shenwei-awesome",
+    "name": "shenwei356/awesome",
+    "category": "bioinformatics",
+    "url": "https://github.com/shenwei356/awesome",
+    "description": "生物信息学、数据科学、机器学习与编程资源合集。",
+    "use_when": "需要跨技术栈查找学习材料或工具时使用。",
+    "entrypoints": [
+      {
+        "label": "README",
+        "url": "https://github.com/shenwei356/awesome/blob/master/README.md"
+      }
+    ],
+    "repository": "shenwei356/awesome",
+    "default_branch": "master",
+    "upstream_commit": "611e21ba5214b8d5c5d026d8597d0c1938a2efaf",
+    "license": "MIT",
+    "license_url": "https://github.com/shenwei356/awesome/blob/611e21ba5214b8d5c5d026d8597d0c1938a2efaf/LICENSE",
+    "reviewed_at": "2026-12-18",
+    "status": "reference-only",
+    "notes": "通用资源导航；收录不代表清单内每个外部工具均已被验证。"
+  },
+  {
+    "id": "awesome-bioinformatics-education",
+    "name": "Awesome Bioinformatics Education",
+    "category": "bioinformatics",
+    "url": "https://github.com/lskatz/awesome-bioinformatics-education",
+    "description": "生物信息学教育与培训资源导航。",
+    "use_when": "新成员需要课程、教材和培训材料时使用。",
+    "entrypoints": [
+      {
+        "label": "README",
+        "url": "https://github.com/lskatz/awesome-bioinformatics-education/blob/master/README.md"
+      }
+    ],
+    "repository": "lskatz/awesome-bioinformatics-education",
+    "default_branch": "master",
+    "upstream_commit": "a89a1c5f01630cdf81bd47c8daf930c5d6ce24fa",
+    "license": "CC0-1.0",
+    "license_url": "https://github.com/lskatz/awesome-bioinformatics-education/blob/a89a1c5f01630cdf81bd47c8daf930c5d6ce24fa/LICENSE",
+    "reviewed_at": "2026-12-18",
+    "status": "reference-only",
+    "notes": "教育材料适合自学；课程质量、先修要求和数据政策仍需单独核对。"
+  },
+  {
+    "id": "awesome-single-cell",
+    "name": "Awesome Single Cell",
+    "category": "bioinformatics",
+    "url": "https://github.com/seandavi/awesome-single-cell",
+    "description": "单细胞 RNA-seq、ATAC-seq 等软件包与数据资源导航。",
+    "use_when": "需要寻找单细胞分析工具、数据集或基准资源时使用。",
+    "entrypoints": [
+      {
+        "label": "README",
+        "url": "https://github.com/seandavi/awesome-single-cell/blob/master/README.md"
+      }
+    ],
+    "repository": "seandavi/awesome-single-cell",
+    "default_branch": "master",
+    "upstream_commit": "dbb9288ef3cff6f720713421e50a06b86fa4d809",
+    "license": "MIT",
+    "license_url": "https://github.com/seandavi/awesome-single-cell/blob/dbb9288ef3cff6f720713421e50a06b86fa4d809/LICENSE",
+    "reviewed_at": "2026-12-18",
+    "status": "reference-only",
+    "notes": "单细胞工具导航，不替代数据集伦理、许可和方法适用性审查。"
+  },
+  {
+    "id": "awesome-mcp-servers",
+    "name": "Awesome MCP Servers",
+    "category": "ai",
+    "url": "https://github.com/punkpeye/awesome-mcp-servers",
+    "description": "MCP 服务发现目录。",
+    "use_when": "需要寻找现有 MCP 服务时使用；安装前必须检查具体服务源码、权限和供应链。",
+    "entrypoints": [
+      {
+        "label": "README",
+        "url": "https://github.com/punkpeye/awesome-mcp-servers/blob/main/README.md"
+      }
+    ],
+    "repository": "punkpeye/awesome-mcp-servers",
+    "default_branch": "main",
+    "upstream_commit": "b4ccec3f1ba09659fc6603605aa5fc3b5e168393",
+    "license": "MIT",
+    "license_url": "https://github.com/punkpeye/awesome-mcp-servers/blob/b4ccec3f1ba09659fc6603605aa5fc3b5e168393/LICENSE",
+    "reviewed_at": "2026-12-18",
+    "status": "reference-only",
+    "notes": "目录中每个 MCP 服务有自己的源码、许可证和安全边界，不能因列入目录就直接启用。"
+  }
+]

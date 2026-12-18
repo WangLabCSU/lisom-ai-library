@@ -9,6 +9,7 @@
 - `prompts/*/library.json`：Prompt、Agent 与 Workflow 清单。
 - `mcp/catalog.json`：MCP 服务目录；`mcp/servers/lisom_catalog/` 为只读检索服务。
 - `catalog/ai_components.json` 与 `docs/EXTERNAL_SKILLS.md`：第三方 Skill 参考目录及使用流程；只登记来源，不 vendoring 源码。
+- `catalog/resource_lists.json`、`catalog/resource_reviews.json` 与 `docs/RESOURCE_LISTS.md`：资源导航和资源 PR 评审；不得当作可安装模块。
 - `scripts/audit_public.py`：公开内容、许可证与敏感信息审计。
 - `tests/`：模块、安装、MCP、来源和安全测试。
 

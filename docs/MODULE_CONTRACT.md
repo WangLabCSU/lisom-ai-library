@@ -51,6 +51,14 @@
 
 不要把外部条目加入 `lisom-ai install` 的候选范围。需要正式复用时，按贡献流程审核源码与许可证，收录为独立模块并补充测试；只需要导航时保留 `reference-only` 即可。
 
+## 资源导航目录
+
+`catalog/resource_lists.json` 与 `catalog/ai_components.json` 分开：前者登记学习材料、工具、数据库和资源合集，后者登记具体 Skill。两者都不能交给 `lisom-ai install`。
+
+资源条目必须包含 `id`、`name`、`category`、`url`、`description`、`use_when`、`entrypoints`、`repository`、`default_branch`、`upstream_commit`、`license`、`license_url`、`reviewed_at`、`status` 和 `notes`。`id` 必须唯一且为小写连字符；`status` 固定为 `reference-only`；提交必须是完整 40 位 SHA。未声明许可证时可以明确写 `Not declared in repository metadata`，但不得因此推定可再分发。
+
+对团队资源仓库的重要单条 PR，可在 `catalog/resource_reviews.json` 记录评审。评审必须区分已验证事实、未验证范围和合并建议；记录评审不表示已经执行合并。详见 [资源导航清单](RESOURCE_LISTS.md)。
+
 ## 权限类别
 
 `filesystem`、`network`、`process`、`browser-process`、`ssh`、`compute`、`subagents`。权限是运行边界提示，不是细粒度授权；实际执行仍由使用环境和用户授权控制。

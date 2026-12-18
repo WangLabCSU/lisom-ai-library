@@ -1,0 +1,39 @@
+[
+  {
+    "id": "curated-list-pr-1-doc2x",
+    "reviewed_at": "2026-12-18",
+    "repository": "WangLabCSU/Curated-List",
+    "pull_request": 1,
+    "title": "新增 Doc2X 文档转换科研辅助工具",
+    "url": "https://github.com/WangLabCSU/Curated-List/pull/1",
+    "head_sha": "7c0ac71644d9f759c0b3e8bca9a87de7514fa2e2",
+    "base_sha": "385120f03d05ecab45d74739833927e7ce5ffc01",
+    "decision": "approve-with-comments",
+    "mergeable_at_review": true,
+    "risk": "low",
+    "files_changed": 1,
+    "additions": 1,
+    "deletions": 0,
+    "summary": "在 academic_resources.md 的科研学术辅助工具章节新增一条 Doc2X 公开主页链接，说明转换格式、账号、额度、云端处理与 API 计费。",
+    "verified": [
+      "改动仅新增一行 Markdown，不包含脚本、工作流或可执行内容。",
+      "名称简洁，放置在科研学术辅助工具分类，符合仓库贡献规则。",
+      "当前清单未发现 Doc2X、NoEdgeAI 或相同域名，未发现重复条目。",
+      "公开主页可访问，官网说明支持 PDF/图片转 Word、Markdown、LaTeX、文档翻译及公式表格处理。",
+      "GitHub 报告 mergeable=true、mergeable_state=clean，提交作者为 circlestarzero。",
+      "合并前需要仓库维护者操作；本次独立评审不代替维护者决策。"
+    ],
+    "limitations": [
+      "该 PR 没有自动化检查；本评审只验证内容与结构，不运行第三方服务。",
+      "未注册账号、上传文件、调用 API 或验证转换质量、价格和隐私政策。",
+      "PR 说明披露公司授权 AI 助手自荐，清单条目本身没有体现这一利益关系；这不影响技术风险，但影响推荐语境。",
+      "有限免费用量、付费升级和 API 独立收费可能变化，使用前应重新查看官网。",
+      "云处理可能涉及文档外传；不得上传患者数据、未发表保密稿件或无权共享的材料。"
+    ],
+    "follow_up": [
+      "维护者决定是否将商业自荐披露保留在 PR 记录中，或补充到条目注释。",
+      "若需要长期收录，可补充隐私政策与服务条款链接，并定期复核服务可用性。",
+      "资源收录不代表本库对转换质量或科研适用性的认可。"
+    ]
+  }
+]
