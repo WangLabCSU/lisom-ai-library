@@ -9,7 +9,12 @@
     "head_sha": "7c0ac71644d9f759c0b3e8bca9a87de7514fa2e2",
     "base_sha": "385120f03d05ecab45d74739833927e7ce5ffc01",
     "decision": "approve-with-comments",
+    "status": "merged",
     "mergeable_at_review": true,
+    "merged_at": "2026-12-18T03:47:05Z",
+    "merge_commit": "5c50816fe77b4802066c7e042c6a83ab6ee6a381",
+    "merged_by": "ShixiangWang",
+    "merge_method": "squash",
     "risk": "low",
     "files_changed": 1,
     "additions": 1,
@@ -21,6 +26,8 @@
       "当前清单未发现 Doc2X、NoEdgeAI 或相同域名，未发现重复条目。",
       "公开主页可访问，官网说明支持 PDF/图片转 Word、Markdown、LaTeX、文档翻译及公式表格处理。",
       "GitHub 报告 mergeable=true、mergeable_state=clean，提交作者为 circlestarzero。",
+      "ShixiangWang 已提交 APPROVED 评审，并以 squash 方式合并到 main。",
+      "合并后 main 包含 Doc2X 条目，合并提交为 5c50816fe77b4802066c7e042c6a83ab6ee6a381。",
       "合并前需要仓库维护者操作；本次独立评审不代替维护者决策。"
     ],
     "limitations": [
@@ -31,7 +38,7 @@
       "云处理可能涉及文档外传；不得上传患者数据、未发表保密稿件或无权共享的材料。"
     ],
     "follow_up": [
-      "维护者决定是否将商业自荐披露保留在 PR 记录中，或补充到条目注释。",
+      "商业自荐披露保留在 PR 记录中；如需长期收录，可补充到条目注释。",
       "若需要长期收录，可补充隐私政策与服务条款链接，并定期复核服务可用性。",
       "资源收录不代表本库对转换质量或科研适用性的认可。"
     ]

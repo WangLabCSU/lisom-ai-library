@@ -30,9 +30,9 @@
     ],
     "repository": "WangLabCSU/Curated-List",
     "default_branch": "main",
-    "upstream_commit": "385120f03d05ecab45d74739833927e7ce5ffc01",
+    "upstream_commit": "5c50816fe77b4802066c7e042c6a83ab6ee6a381",
     "license": "MIT",
-    "license_url": "https://github.com/WangLabCSU/Curated-List/blob/385120f03d05ecab45d74739833927e7ce5ffc01/LICENSE",
+    "license_url": "https://github.com/WangLabCSU/Curated-List/blob/5c50816fe77b4802066c7e042c6a83ab6ee6a381/LICENSE",
     "reviewed_at": "2026-12-18",
     "status": "reference-only",
     "notes": "资源链接不等于本库对工具、服务或质量的认可；不要将个人书签生成脚本当作可复用模块。"
