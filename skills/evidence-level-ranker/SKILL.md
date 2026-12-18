@@ -232,6 +232,9 @@ If any publication details, PMIDs, DOIs, trial identifiers, or validation claims
 15. Do not collapse heterogeneous papers into a single ladder without explaining the comparison logic.
 16. If two papers serve different evidence roles, state that explicitly rather than forcing a simplistic rank order.
 17. Treat the output as incomplete if the reasoning behind the ranking is not transparent.
+18. Keep statistical significance separate from effect size, precision, clinical/biological importance, and methodological quality.
+19. For prediction models, distinguish internal validation, external validation, calibration, and clinical utility; never infer utility from discrimination alone.
+20. Do not treat this qualitative ranking as a formal GRADE assessment. Use the GRADE framework for certainty of a body of evidence when required.
 
 ## What This Skill Should Not Do
 
@@ -242,6 +245,8 @@ This skill should not:
 - assume mechanism work is low value in every context;
 - replace full risk-of-bias appraisal frameworks when a formal systematic review standard is required;
 - produce fake precision when the paper set is heterogeneous or incompletely reported.
+- replace design-specific tools such as Cochrane RoB 2, ROBINS-I, PROBAST, or GRADE;
+- equate a reporting checklist, journal prestige, P value, or citation count with evidence certainty.
 
 ## Quality Standard
 

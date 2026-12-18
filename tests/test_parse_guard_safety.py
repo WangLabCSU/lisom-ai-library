@@ -1,4 +1,5 @@
 import json
+import hashlib
 import os
 import subprocess
 import tempfile
@@ -83,7 +84,7 @@ class ParseGuardSafetyTests(unittest.TestCase):
                 self.install(config)
                 claude = config / "CLAUDE.md"
                 original = claude.read_text()
-                changed = "# User prefix\n" + original if mutation == "moved" else original.replace("GLM endpoint", "Other endpoint")
+                changed = "# User prefix\n" + original if mutation == "moved" else original.replace("several causes", "Other endpoint")
                 claude.write_text(changed)
                 removed = self.run_parse("uninstall.sh", config)
                 self.assertNotEqual(removed.returncode, 0)
@@ -104,6 +105,40 @@ class ParseGuardSafetyTests(unittest.TestCase):
             self.assertNotIn("Traceback", removed.stderr)
             self.assertEqual(json.loads(settings.read_text()), {"hooks": []})
             self.assertTrue((config / "hooks" / "parse_fail_guard.sh").exists())
+
+    def test_reinstall_migrates_legacy_block_and_uninstall_removes_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "claude"
+            config.mkdir()
+            self.install(config)
+            legacy = """# Tool-call robustness (GLM backend)
+
+The GLM endpoint sometimes truncates streaming tool calls and misreports them
+as complete, which surfaces as "tool call could not be parsed". Keep tool args
+small to stay under the failure ceiling:
+
+- Never emit Bash commands with inline heredocs longer than ~40 lines. Write
+  the script to a file with the Write tool first, then run it.
+- One tool call per message when emitting large arguments; do not batch a long
+  Bash call with other long calls in the same turn.
+- Prefer `Write` for any content over ~50 lines; prefer short parameter values
+  everywhere else.
+"""
+            claude = config / "CLAUDE.md"
+            claude.write_text(legacy)
+            state_path = config / STATE_NAME
+            state = json.loads(state_path.read_text())
+            state["claude_block_sha256"] = hashlib.sha256(legacy.encode()).hexdigest()
+            state["claude_block_start"] = 0
+            state["claude_separator"] = ""
+            state_path.write_text(json.dumps(state))
+            reinstalled = self.run_parse("install.sh", config)
+            self.assertEqual(reinstalled.returncode, 0, reinstalled.stderr)
+            self.assertEqual(claude.read_text().count("# Tool-call robustness"), 1)
+            self.assertIn("(parse failures)", claude.read_text())
+            removed = self.run_parse("uninstall.sh", config)
+            self.assertEqual(removed.returncode, 0, removed.stderr)
+            self.assertEqual(claude.read_text(), "")
 
     def test_uninstall_rejects_malformed_state_without_traceback(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -95,6 +95,8 @@ export NCBI_API_KEY="your_api_key"
 ## 脚本
 
 - `scripts/pubmed_search.py` - PubMed API 搜索和日报生成
+- `cron_wrapper.sh` / `scripts/generate_daily.sh` - 便携包装器，仅调用主脚本，不执行 `.env` 或发布消息
+- `scripts/generate_daily.sh` - 兼容性别名，与 `cron_wrapper.sh` 行为一致
 
 ## ⚠️ 安全注意事项
 
@@ -125,9 +127,10 @@ export NCBI_API_KEY="your_api_key"
 ## 使用示例
 
 ```bash
-# 生成今日日报
+# 生成前一天的日报
 cd /path/to/bioinfo-daily
 python3 scripts/pubmed_search.py
+# 可用 --output-dir ./reports 指定输出根目录
 
-# 输出保存至 /tmp/bioinfo_daily_YYYYMMDD.txt 和同名 .md
+# 输出保存至 ./bioinfo-daily-output/<日期>-<随机后缀>/
 ```

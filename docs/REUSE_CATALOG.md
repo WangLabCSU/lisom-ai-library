@@ -6,7 +6,7 @@
 
 | 模块 | 独立组件 | 复用边界 |
 |---|---|---|
-| `bioinfo-daily` | `pubmed-search`、`pubmed-fetch`、`topic-search` | PubMed 数据采集；需要网络与 NCBI 配置 |
+| `bioinfo-daily` | `pubmed-search`、`pubmed-fetch`、`topic-search`、`daily-runner` | PubMed 数据采集；需要网络，NCBI key 可选 |
 | `scientific-paper-audit` | `pdf-evidence-extractor`、`integrity-report-renderer` | PDF 证据与报告；需要文档依赖与 Chrome |
 | `pancan-cnsig-team` | `stage-gates`、`team-roles` | 科研流程契约；运行分析需要计算环境 |
 | `parse-recovery` | `parse-failure-hook`、`claude-parse-guard-installer` | 特定解析故障；支持隔离配置目录 |

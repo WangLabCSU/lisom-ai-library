@@ -95,6 +95,8 @@ The classification must distinguish among major families such as:
 - diagnostic accuracy study
 - prognostic model / prediction study
 - systematic review / meta-analysis
+- scoping review / evidence map
+- qualitative study
 - omics screening study
 - mechanism experiment
 - hybrid multi-layer study
@@ -246,6 +248,8 @@ If a formal paper citation is given, include it only when the metadata has been 
 10. If metadata cannot be verified, do not present it as a formal citation.
 11. If the paper's own terminology is inaccurate, say so plainly and give the corrected design label.
 12. When the design remains ambiguous, present the most likely classification plus the key unresolved ambiguity rather than inventing missing details.
+13. Do not infer allocation, temporality, outcome timing, or validation independence from dataset names, assay names, or author labels alone.
+14. A case series, case report, qualitative study, or non-human experiment must not be forced into a clinical cohort or interventional category.
 
 ---
 
@@ -259,6 +263,7 @@ Do not:
 - classify a paper only by assay names, software, or dataset brand names
 - invent methods that were not stated
 - inflate evidence level because a paper looks complex or uses many techniques
+- assign a formal evidence grade or risk-of-bias rating from the design label alone.
 
 ---
 

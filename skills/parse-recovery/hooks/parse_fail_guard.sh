@@ -1,8 +1,7 @@
 #!/bin/bash
-# Guard against GLM streaming truncation ("tool call could not be parsed").
+# Guard against repeated tool-call parse failures in a session transcript.
 # Reads hook JSON from stdin; inspects the current session transcript for
-# recent parse failures; emits advisory context for the model when the
-# failure rate is elevated.
+# recent parse failures; emits advisory context when repeated failures are observed.
 command -v python3 >/dev/null 2>&1 || exit 0
 transcript=$(python3 -c 'import json, sys
 try:
@@ -38,19 +37,18 @@ for line in window:
         d = json.loads(line)
     except Exception:
         continue
-    if d.get('type') == 'assistant':
+    if d.get('type') in {'assistant', 'user'}:
         m = d.get('message') or {}
-        if m.get('model') == '<synthetic>':
-            c = m.get('content')
-            txt = c if isinstance(c, str) else json.dumps(c, ensure_ascii=False)
-            if 'could not be parsed' in (txt or '') or 'malformed' in (txt or ''):
-                synthetic_err += 1
+        c = m.get('content')
+        txt = c if isinstance(c, str) else json.dumps(c, ensure_ascii=False)
+        if 'could not be parsed' in (txt or '') or 'malformed' in (txt or ''):
+            synthetic_err += 1
         for b in (m.get('content') or []) if isinstance(m.get('content'), list) else []:
             if isinstance(b, dict) and b.get('type') == 'tool_use' and '__unparsedToolInput' in b.get('input', {}):
                 malformed += 1
 
-# Current context size from the last real (non-synthetic) assistant message;
-# count trailing synthetic errors — the model may be fully stuck right now.
+# Context size from the last real (non-synthetic) assistant message;
+# count trailing synthetic errors without inferring their root cause.
 ctx = 0
 trailing_synthetic = 0
 seen_real = False
@@ -68,31 +66,37 @@ for line in reversed(lines):
         continue
     if not seen_real:
         u = m.get('usage') or {}
-        ctx = (u.get('input_tokens') or 0) + (u.get('cache_read_input_tokens') or 0)
-        seen_real = True
+        if any(isinstance(u.get(key), (int, float)) for key in ('input_tokens', 'cache_read_input_tokens', 'output_tokens')):
+            ctx = (u.get('input_tokens') or 0) + (u.get('cache_read_input_tokens') or 0) + (u.get('output_tokens') or 0)
+            seen_real = True
 
 fails = synthetic_err + malformed
 if fails == 0 and ctx < 300_000:
+    sys.exit(0)
+
+if fails == 0:
     sys.exit(0)
 
 msgs = []
 if fails >= 2:
     msgs.append(
         f"AUTOMATED GUARD: this session has hit {fails} tool-call parse failures "
-        "(GLM streaming truncation, server-side). Mitigation protocol for THIS reply: "
+        "in the inspected transcript tail; the upstream cause is not established. "
+        "Optional mitigation for THIS reply: "
         "(1) keep every tool call SHORT — no heredocs, no long inline scripts; "
         "(2) write long content with the Write tool to a file, then execute it with a short Bash call; "
         "(3) prefer one small tool call per turn."
     )
-if ctx >= 400_000:
+if ctx >= 400_000 and fails:
     msgs.append(
-        f"AUTOMATED GUARD: context is ~{ctx:,} tokens — the parse-failure rate rises steeply "
-        "beyond this size. Recommend the user run /compact at the next natural break."
+        f"AUTOMATED GUARD: the last reported context is ~{ctx:,} tokens. "
+        "This is an observation, not a validated failure threshold. If failures continue, "
+        "the user may consider /compact at the next natural break; improvement is not guaranteed."
     )
 if trailing_synthetic >= 2:
     msgs.insert(0, (
         f"AUTOMATED GUARD: the last {trailing_synthetic} model turns all failed to parse "
-        "(server-side streaming truncation). Do NOT retry the same call shape. "
+        "near the current turn. Do NOT retry the same call shape unchanged. "
         "Restart the step with a minimal tool call; if the step needs long content, "
         "use the Write tool to create a script file first, then execute it with a short Bash call."
     ))

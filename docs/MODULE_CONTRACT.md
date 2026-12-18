@@ -61,4 +61,4 @@
 
 ## 权限类别
 
-`filesystem`、`network`、`process`、`browser-process`、`ssh`、`compute`、`subagents`。权限是运行边界提示，不是细粒度授权；实际执行仍由使用环境和用户授权控制。
+`filesystem`、`network`、`process`、`browser-process`、`session-transcript-read`、`desktop`、`ssh`、`compute`、`subagents`。`session-transcript-read` 表示需要读取用户批准的会话记录；`desktop` 表示可能操作图形界面。权限是运行边界提示，不是细粒度授权；实际执行仍由使用环境和用户授权控制。

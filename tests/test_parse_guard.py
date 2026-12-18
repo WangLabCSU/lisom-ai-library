@@ -74,6 +74,41 @@ class ParseGuardTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout, "")
 
+    def test_hook_reports_observations_without_causal_or_rate_claims(self):
+        with tempfile.TemporaryDirectory() as directory:
+            transcript = Path(directory) / "session.jsonl"
+            events = [
+                {"type": "assistant", "message": {"model": "other-model", "usage": {"input_tokens": 500000}}},
+                {"type": "user", "message": {"content": "tool call could not be parsed"}},
+                {"type": "assistant", "message": {"model": "other-model", "content": "tool call could not be parsed"}},
+            ]
+            transcript.write_text("\n".join(json.dumps(event) for event in events) + "\n")
+            result = subprocess.run(
+                [str(MODULE / "hooks" / "parse_fail_guard.sh")],
+                input=json.dumps({"transcript_path": str(transcript)}),
+                capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("upstream cause is not established", result.stdout)
+            self.assertIn("not a validated failure threshold", result.stdout)
+            for claim in ("server-side", "failure rate rises", "~10x", "GLM streaming truncation"):
+                self.assertNotIn(claim, result.stdout)
+
+    def test_hook_does_not_warn_about_context_without_failures(self):
+        with tempfile.TemporaryDirectory() as directory:
+            transcript = Path(directory) / "session.jsonl"
+            transcript.write_text(json.dumps({
+                "type": "assistant",
+                "message": {"model": "other-model", "usage": {"input_tokens": 500000}, "content": "ok"},
+            }) + "\n")
+            result = subprocess.run(
+                [str(MODULE / "hooks" / "parse_fail_guard.sh")],
+                input=json.dumps({"transcript_path": str(transcript)}),
+                capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, "")
+
     def test_installer_rejects_invalid_settings_and_unmanaged_files(self):
         with tempfile.TemporaryDirectory() as directory:
             claude_dir = Path(directory) / "claude"

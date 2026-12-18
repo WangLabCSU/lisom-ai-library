@@ -20,6 +20,54 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 
 
+def require_text(report: dict, key: str) -> None:
+    value = report.get(key)
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"report.{key} must be non-empty text")
+
+
+def validate_report(report: dict) -> None:
+    for key in ("title_cn", "title_en", "journal", "doi", "article_type", "author_role", "role_basis"):
+        require_text(report, key)
+    for key in ("report_id", "review_date", "boundary"):
+        require_text(report, key)
+    pages = report.get("pages")
+    if isinstance(pages, bool) or not isinstance(pages, int) or pages < 0:
+        raise ValueError("report.pages must be a non-negative integer")
+    year = report.get("year")
+    if isinstance(year, bool) or not isinstance(year, (str, int)) or not str(year).strip():
+        raise ValueError("report.year must be non-empty text or an integer")
+    if not isinstance(report.get("evidence"), list) or any(not isinstance(row, dict) for row in report["evidence"]):
+        raise ValueError("report.evidence must be an array of objects")
+    integrity = report.get("integrity")
+    if not isinstance(integrity, dict):
+        raise ValueError("report.integrity must be an object")
+    for key in ("overall_label", "headline", "summary"):
+        if not isinstance(integrity.get(key), str) or not integrity[key].strip():
+            raise ValueError(f"report.integrity.{key} must be non-empty text")
+    for key in ("checks", "resources", "unverifiable"):
+        value = integrity.get(key, [])
+        if not isinstance(value, list):
+            raise ValueError(f"report.integrity.{key} must be an array")
+        expected = str if key == "unverifiable" else dict
+        if any(not isinstance(item, expected) for item in value):
+            raise ValueError(f"report.integrity.{key} has an invalid item type")
+    for index, row in enumerate(report["evidence"]):
+        if not isinstance(row.get("quote"), str) or not row["quote"].strip():
+            raise ValueError(f"report.evidence[{index}].quote must be non-empty text")
+        page = row.get("page")
+        if isinstance(page, bool) or not isinstance(page, int) or page < 1:
+            raise ValueError(f"report.evidence[{index}].page must be a positive integer")
+    for index, check in enumerate(integrity.get("checks", [])):
+        for key in ("item", "check", "status", "evidence", "note"):
+            if not isinstance(check.get(key), str):
+                raise ValueError(f"report.integrity.checks[{index}].{key} must be text")
+    for index, resource in enumerate(integrity.get("resources", [])):
+        for key in ("name", "label", "url", "access", "status"):
+            if not isinstance(resource.get(key), str):
+                raise ValueError(f"report.integrity.resources[{index}].{key} must be text")
+
+
 def find_chrome() -> str:
     candidates = [
         os.environ.get("CHROME_BIN", ""),
@@ -46,11 +94,11 @@ def main() -> None:
     parser.add_argument("json", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--name")
+    parser.add_argument("--force", action="store_true", help="replace existing HTML/PDF for this report")
     args = parser.parse_args()
 
     report = json.loads(args.json.read_text(encoding="utf-8"))
-    if "integrity" not in report:
-        raise ValueError("report JSON must contain an 'integrity' object")
+    validate_report(report)
 
     report.setdefault("review_date", "")
     report.setdefault("report_id", "")
@@ -61,6 +109,8 @@ def main() -> None:
     stem = slugify(args.name or report.get("title_en") or report.get("title_cn") or "report")
     html_path = args.out / f"{stem}.html"
     pdf_path = args.out / f"{stem}.pdf"
+    if not args.force and (html_path.exists() or html_path.is_symlink() or pdf_path.exists() or pdf_path.is_symlink()):
+        raise ValueError(f"refusing to overwrite existing report: {html_path} or {pdf_path}; use --force explicitly")
 
     css = (SKILL_ROOT / "assets" / "integrity_report.css").read_text(encoding="utf-8")
     css = css.replace("{{ report_id }}", report["report_id"])
@@ -103,12 +153,14 @@ def main() -> None:
     else:
         raise RuntimeError(f"Chrome failed to render {html_path}: {last_error}")
 
-    doc = fitz.open(pdf_path)
-    if len(doc) == 0:
-        raise RuntimeError("Chrome produced an empty PDF")
-    if len(doc[0].get_text()) < 20:
-        raise RuntimeError("PDF first page has too little selectable text")
-    print(f"Wrote {pdf_path} ({len(doc)} pages, first-page chars={len(doc[0].get_text())})")
+    with fitz.open(pdf_path) as doc:
+        if len(doc) == 0:
+            raise RuntimeError("Chrome produced an empty PDF")
+        page_char_counts = [len(page.get_text()) for page in doc]
+        empty_pages = [index for index, count in enumerate(page_char_counts, start=1) if count < 20]
+        if empty_pages:
+            raise RuntimeError(f"PDF pages have too little selectable text: {empty_pages}")
+        print(f"Wrote {pdf_path} ({len(doc)} pages, chars/page={page_char_counts})")
     print(f"Wrote {html_path}")
 
 

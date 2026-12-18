@@ -10,3 +10,5 @@
 8. Always classify integrity issues by severity.
 9. Always explain why a citation problem matters for manuscript credibility.
 10. If the input is insufficient, ask follow-up questions or recommend uploading the relevant text and sources first.
+11. A claim-source mismatch is not by itself evidence of research misconduct or intent.
+12. Statistical significance, journal prestige, and topical relevance do not establish methodological reliability.

@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 
 import fitz
@@ -66,26 +67,43 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--max-quote", type=int, default=900)
     args = parser.parse_args()
+    if args.max_quote < 0:
+        parser.error("--max-quote must be non-negative")
 
-    args.out.mkdir(parents=True, exist_ok=True)
-    doc = fitz.open(args.pdf)
-    metadata = doc.metadata or {}
-    pages = []
-    page_map = []
-    for index, page in enumerate(doc, start=1):
-        text = clean(page.get_text("text"))
-        pages.append(text)
-        page_map.append(
-            {
-                "page": index,
-                "chars": len(text),
-                "images": len(page.get_images(full=True)),
-                "captions": count_captions(text),
-            }
-        )
+    source = args.pdf.resolve()
+    output = args.out.resolve()
+    for name in ("full_text.txt", "extract.json"):
+        target = output / name
+        if target == source:
+            parser.error("output files must not overwrite the input PDF")
+        if target.exists() or target.is_symlink():
+            parser.error(f"refusing to overwrite existing output: {target}")
+
+    with fitz.open(source) as doc:
+        metadata = doc.metadata or {}
+        pages = []
+        page_map = []
+        for index, page in enumerate(doc, start=1):
+            text = clean(page.get_text("text"))
+            pages.append(text)
+            page_map.append(
+                {
+                    "page": index,
+                    "chars": len(text),
+                    "images": len(page.get_images(full=True)),
+                    "captions": count_captions(text),
+                }
+            )
+        page_count = len(doc)
 
     full = "\n\n".join(f"===== PDF PAGE {i} =====\n{t}" for i, t in enumerate(pages, 1))
-    (args.out / "full_text.txt").write_text(full, encoding="utf-8")
+    output.mkdir(parents=True, exist_ok=True)
+    full_text_path = output / "full_text.txt"
+    try:
+        with full_text_path.open("x", encoding="utf-8") as handle:
+            handle.write(full)
+    except FileExistsError:
+        raise SystemExit(f"Refusing to overwrite existing output: {full_text_path}")
 
     section_hits = {}
     for name, pattern in SECTION_PATTERNS.items():
@@ -110,10 +128,15 @@ def main() -> None:
     )
 
     result = {
-        "source_pdf": str(args.pdf.resolve()),
-        "sha256": hashlib.sha256(args.pdf.read_bytes()).hexdigest(),
+        "source_pdf": str(source),
+        "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
         "metadata": metadata,
-        "page_count": len(doc),
+        "page_count": page_count,
+        "extraction_warnings": [
+            "DOI and accession values are regex candidates, not verified identifiers."
+        ] + ([
+            "No selectable text was found. The PDF may be scanned or image-only; OCR and human review are required."
+        ] if not any(text.strip() for text in pages) else []),
         "doi_candidates": doi_candidates[:12],
         "accession_candidates": accession_candidates[:80],
         "section_hits": section_hits,
@@ -123,16 +146,23 @@ def main() -> None:
             "tables": sum(p["captions"]["tables"] for p in page_map),
         },
     }
-    (args.out / "extract.json").write_text(
-        json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    extract_path = output / "extract.json"
+    try:
+        with extract_path.open("x", encoding="utf-8") as handle:
+            json.dump(result, handle, ensure_ascii=False, indent=2)
+    except FileExistsError:
+        raise SystemExit(f"Refusing to overwrite existing output: {extract_path}")
 
-    print(f"Wrote {args.out / 'full_text.txt'}")
-    print(f"Wrote {args.out / 'extract.json'}")
+    print(f"Wrote {output / 'full_text.txt'}")
+    print(f"Wrote {output / 'extract.json'}")
     print(
-        f"Pages={len(doc)} chars={len(full)} figures~{result['total_caption_counts']['figures']} "
+        f"Pages={page_count} chars={len(full)} figures~{result['total_caption_counts']['figures']} "
         f"tables~{result['total_caption_counts']['tables']} accessions={len(accession_candidates)}"
     )
+    for warning in result["extraction_warnings"]:
+        print(f"WARNING: {warning}", file=sys.stderr)
+    if not any(page.strip() for page in pages):
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":

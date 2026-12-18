@@ -20,7 +20,7 @@
 PYTHONPATH=src python3 -m lisom_ai_library install --module bioinfo-daily --target ~/.openclaw/workspace/skills
 ```
 
-### 2. 配置 PubMed API（重要）
+### 2. 配置 PubMed API（可选）
 
 **注意：凭据不应硬编码。NCBI API key 可选；提供正式 key 可获得更高配额。**
 
@@ -53,7 +53,7 @@ NCBI_EMAIL=your@email.com
 NCBI_API_KEY=your_api_key
 ```
 
-> ⚠️ **安全提示**: `.env` 文件只放 NCBI 相关凭证，不要放其他无关的 secrets。该文件已在 `.gitignore` 中，不会提交到 Git。
+> ⚠️ **安全提示**: `.env` 文件只放 NCBI 相关凭证，不要放其他无关的 secrets。该文件已在 `.gitignore` 中，不会提交到 Git。包装器不会 `source` 此文件；需要文件配置时请直接运行 Python 入口。
 
 **获取 API Key**: https://ncbiinsights.ncbi.nlm.nih.gov/2017/11/02/new-api-keys-for-the-e-utilities/
 
@@ -77,6 +77,15 @@ openclaw cron add \
 ```bash
 python3 ~/.openclaw/workspace/skills/bioinfo-daily/scripts/pubmed_search.py
 ```
+
+默认在当前目录的 `bioinfo-daily-output/` 下创建独立运行目录，避免覆盖或跟随固定 `/tmp` 文件的符号链接。可指定输出根目录：
+
+```bash
+bash ~/.openclaw/workspace/skills/bioinfo-daily/cron_wrapper.sh \
+  --output-dir ./reports
+```
+
+`scripts/generate_daily.sh` 与 `cron_wrapper.sh` 都是便携入口，仅调用主脚本；不会执行 `.env`，也不会创建或发送飞书消息。
 
 ### 查看定时任务
 
@@ -159,13 +168,13 @@ MIT License - 详见 [LICENSE](LICENSE) 文件
 - 如需限制网络访问，请在隔离环境中运行
 
 ### 飞书自动发布
-- `generate_daily.sh` 只生成本地文本和 Markdown 文件
+- `generate_daily.sh` 与 `cron_wrapper.sh` 只生成本地文本和 Markdown 文件
 - 当前实现不调用飞书 API；发布需由外部工具或人工完成
 
 ### 运行要求与输出
 
 - Python 3.11+ 和 `requests`。
-- PubMed 脚本需要 `network` 与 `filesystem` 权限；输出写入 `/tmp/bioinfo_daily_*.txt`、`/tmp/bioinfo_daily_*.md` 或 `/tmp/bioinfo_raw_*.json`。
+- PubMed 脚本需要 `network` 与 `filesystem` 权限；日报默认写入 `./bioinfo-daily-output/<日期>-<随机后缀>/`，可用 `--output-dir` 指定根目录。
 - `topic-search` 还会启动 `openclaw` 进程，需 `process` 权限。
 
 ### .env 文件

@@ -5,6 +5,11 @@ It is not the formal research-integrity self-audit mode. Its scores and grades
 are unvalidated editorial heuristics; do not use them as scientific-quality,
 authenticity, or misconduct conclusions. Formal self-audit reports must use
 `integrity-schema.md` and `scripts/render_integrity_report.py`.
+This legacy renderer is not a registered component or a recommended entrypoint.
+Use it only when maintaining an existing legacy report. It refuses to overwrite
+existing output unless `--force` is supplied, and its Chrome invocation uses
+`--no-sandbox`, so run only with trusted local files in an isolated environment.
+`--keep-html` is retained for compatibility; HTML is always retained.
 
 The renderer accepts a JSON object with the fields below. Unknown fields are
 ignored; missing optional fields render as empty sections.

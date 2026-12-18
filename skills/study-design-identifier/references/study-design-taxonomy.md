@@ -14,6 +14,8 @@ Use this taxonomy to classify papers by actual design structure rather than auth
 - Diagnostic accuracy study
 - Prognostic or prediction-model study
 - Systematic review / meta-analysis
+- Scoping review / evidence map
+- Qualitative study
 
 ## Core biomedical and translational designs
 - Omics screening study
@@ -24,6 +26,10 @@ Use this taxonomy to classify papers by actual design structure rather than auth
 - Animal model study
 - Cell-based perturbation study
 - Hybrid translational study
+
+Do not force case reports/series, qualitative research, non-human experiments, or
+hybrid studies into a clinical design merely to complete the taxonomy. Add an
+explicit label and uncertainty when the taxonomy does not fit.
 
 ## Key design tests
 Ask:

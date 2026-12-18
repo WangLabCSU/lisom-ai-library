@@ -1,7 +1,7 @@
 {
   "name": "zhuge-perspective",
   "version": "0.1.0",
-  "maturity": "usable-with-dependencies",
+  "maturity": "experimental",
   "description": "Multi-perspective reasoning workflow that selects complementary mental models for complex decisions.",
   "permissions": [],
   "entrypoints": ["SKILL.md"],

@@ -243,6 +243,8 @@ When helpful, recommend uploading manuscript text, claim-reference pairs, refere
 8. **Always classify integrity issues by severity.**
 9. **Always explain why a citation problem matters for manuscript credibility.**
 10. **If the input is insufficient, ask follow-up questions or recommend uploading the relevant text and sources before building a detailed integrity review.**
+11. **Do not label a citation mismatch as research misconduct; this Skill checks claim-source alignment, not intent or institutional findings.**
+12. **Do not equate statistical significance with scientific importance or methodological reliability when judging citation strength.**
 
 ## What This Skill Should Not Do
 

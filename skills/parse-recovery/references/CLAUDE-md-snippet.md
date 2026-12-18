@@ -1,8 +1,7 @@
-# Tool-call robustness (GLM backend)
+# Tool-call robustness (parse failures)
 
-The GLM endpoint sometimes truncates streaming tool calls and misreports them
-as complete, which surfaces as "tool call could not be parsed". Keep tool args
-small to stay under the failure ceiling:
+Tool-call parse failures can have several causes; do not assume a backend
+defect. Keep arguments small as a reversible robustness measure:
 
 - Never emit Bash commands with inline heredocs longer than ~40 lines. Write
   the script to a file with the Write tool first, then run it.

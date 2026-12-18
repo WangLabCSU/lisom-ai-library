@@ -67,22 +67,45 @@ class BioinfoDailyTests(unittest.TestCase):
             ), patch.object(module, "filter_high_impact", return_value=[]), patch(
                 "builtins.open", unittest.mock.mock_open()
             ), patch("builtins.print"):
-                result = module.main()
+                result = module.main(Path(directory))
             self.assertEqual(result, 0)
 
     def test_shell_wrapper_is_portable_and_location_independent(self):
-        with tempfile.TemporaryDirectory() as directory:
-            fake_bin = Path(directory)
-            python = fake_bin / "python3"
-            python.write_text("#!/bin/sh\nprintf '2026/12/16\\n'\n")
-            python.chmod(0o755)
-            environment = {**os.environ, "PATH": str(fake_bin) + os.pathsep + os.environ["PATH"], "NCBI_EMAIL": "test@example.test", "NCBI_API_KEY": "test-key"}
-            script = ROOT / "skills" / "bioinfo-daily" / "scripts" / "generate_daily.sh"
+        scripts = (
+            ROOT / "skills" / "bioinfo-daily" / "cron_wrapper.sh",
+            ROOT / "skills" / "bioinfo-daily" / "scripts" / "generate_daily.sh",
+        )
+        for script in scripts:
+            with self.subTest(script=script):
+                environment = {key: value for key, value in os.environ.items() if key not in {"NCBI_EMAIL", "NCBI_API_KEY"}}
+                result = subprocess.run(["bash", str(script), "--help"], capture_output=True, text=True, env=environment, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("--output-dir", result.stdout)
+                self.assertIn("usage:", result.stdout)
+        for script in scripts:
             result = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            result = subprocess.run(["bash", str(script)], capture_output=True, text=True, env=environment, timeout=10)
-            self.assertNotIn("command not found", result.stderr)
-            self.assertNotIn("No such file or directory", result.stderr)
+
+    def test_successful_search_writes_to_fresh_output_directory(self):
+        module = load_script("pubmed_search.py")
+        with tempfile.TemporaryDirectory() as directory, patch.object(module, "get_yesterday_date", return_value="2026/12/16"), patch.object(
+            module, "search_pubmed", return_value=[]
+        ), patch.object(module.time, "sleep"), patch("builtins.print"):
+            self.assertEqual(module.main(Path(directory)), 0)
+            runs = list(Path(directory).iterdir())
+            self.assertEqual(len(runs), 1)
+            self.assertTrue((runs[0] / "bioinfo_daily_20261216.txt").is_file())
+            self.assertTrue((runs[0] / "bioinfo_daily_20261216.md").is_file())
+
+    def test_successful_fetch_writes_to_fresh_output_directory(self):
+        module = load_script("pubmed_fetch.py")
+        with tempfile.TemporaryDirectory() as directory, patch.object(module, "get_yesterday_date", return_value="2026/12/16"), patch.object(
+            module, "search_pubmed", return_value=[]
+        ), patch.object(module.time, "sleep"), patch("builtins.print"):
+            self.assertEqual(module.main(Path(directory)), 0)
+            runs = list(Path(directory).iterdir())
+            self.assertEqual(len(runs), 1)
+            self.assertTrue((runs[0] / "bioinfo_raw_20261216.json").is_file())
 
     def test_reading_hint_is_not_a_scientific_quality_score(self):
         module = load_script("pubmed_search.py")

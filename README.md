@@ -102,7 +102,7 @@ PYTHONPATH=src python3 -m lisom_ai_library show --source all --key kdense-litera
 
 ## 当前内容
 
-本库维护 **10 个 Skill、9 个独立组件、3 个 managed MCP 模板和 4 个 Prompt/Agent/Workflow**。模块数量和版本以 `lisom-ai list --json` 为准。
+本库维护 **10 个 Skill、10 个独立组件、3 个 managed MCP 模板和 4 个 Prompt/Agent/Workflow**。模块数量和版本以 `lisom-ai list --json` 为准。
 
 其中：
 

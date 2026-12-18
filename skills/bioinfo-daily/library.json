@@ -6,7 +6,8 @@
   "permissions": ["network", "filesystem"],
   "entrypoints": ["SKILL.md"],
   "python_dependencies": ["requests"],
-  "external_requirements": ["NCBI_EMAIL"],
+  "external_requirements": [],
+  "optional_external_requirements": ["NCBI_EMAIL recommended by NCBI; NCBI_API_KEY optional for higher quota"],
   "license": "MIT",
   "upstream": "https://github.com/WangLabCSU/bioinfo-daily-skill",
   "upstream_commit": "68b94e817492a2b851474e1010f764f5af43cf17",
@@ -42,6 +43,12 @@
       "entrypoints": ["scripts/search_bioinfo.py"],
       "permissions": ["network", "process", "filesystem"],
       "optional_external_requirements": ["openclaw CLI"]
+    },
+    {
+      "name": "daily-runner",
+      "description": "Run PubMed digest generation from either portable shell wrapper without publishing to external services.",
+      "entrypoints": ["cron_wrapper.sh", "scripts/generate_daily.sh"],
+      "permissions": ["network", "filesystem"]
     }
   ]
 }

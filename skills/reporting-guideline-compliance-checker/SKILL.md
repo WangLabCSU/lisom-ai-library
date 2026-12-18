@@ -256,6 +256,8 @@ When helpful, recommend uploading the manuscript draft, Methods / Results sectio
 8. **Always explain which omissions are highest risk and why.**
 9. **Always distinguish between current evidence and uncertainty due to missing manuscript material.**
 10. **If the input is insufficient, ask follow-up questions or recommend uploading the relevant manuscript sections before building a detailed compliance review.**
+11. **Never treat reporting completeness as a study-quality score, risk-of-bias assessment, or authenticity finding.**
+12. **Use the current official guideline and checklist; do not invent items or claim formal journal compliance.**
 
 ## What This Skill Should Not Do
 
@@ -265,6 +267,7 @@ This skill should not:
 - overstate the importance of cosmetic checklist items,
 - blur hybrid reporting needs into a single oversimplified label,
 - or hide uncertainty when source material is missing.
+- assign a scientific-quality or misconduct grade from a reporting checklist.
 
 ## Quality Standard
 

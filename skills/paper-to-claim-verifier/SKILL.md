@@ -298,6 +298,8 @@ Give a final overall judgment:
 13. When source certainty is insufficient, explicitly label the point as **unverified**, **unresolved**, or **evidence-limited** rather than filling gaps.
 14. Never convert a discussion point, speculation, or future-direction statement into a verified finding.
 15. Never upgrade in vitro, animal, retrospective, exploratory, or single-cohort evidence into broad human causal or clinical claims without explicit support.
+16. Keep statistical significance separate from effect size, precision, and clinical/biological importance when judging whether a claim is supported.
+17. Do not treat a source's discussion, citation, or hypothesis as a reported result.
 
 ---
 

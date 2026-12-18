@@ -11,7 +11,10 @@ from datetime import datetime, timedelta
 from typing import List, Dict
 import xml.etree.ElementTree as ET
 import argparse
+import tempfile
+from pathlib import Path
 import os
+import time
 
 # 环境变量配置
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -146,7 +149,7 @@ def filter_high_impact(articles: List[Dict]) -> List[Dict]:
             filtered.append(article)
     return filtered
 
-def main():
+def main(output_dir: Path | None = None):
     print("🔬 正在获取PubMed文献数据...\n")
 
     yesterday = get_yesterday_date()
@@ -167,7 +170,6 @@ def main():
             art["search_source"] = topic
         all_articles.extend(filtered)
         print(f"  ✓ {len(filtered)} 篇选定期刊文献")
-        import time
         time.sleep(0.5)
 
     # 去重
@@ -178,8 +180,11 @@ def main():
 
     # 保存原始数据（JSON格式，供AI分析）
     import json
-    output_file = f"/tmp/bioinfo_raw_{yesterday.replace('/', '')}.json"
-    with open(output_file, 'w', encoding='utf-8') as f:
+    output_root = output_dir or Path.cwd() / "bioinfo-daily-output"
+    output_root.mkdir(parents=True, exist_ok=True)
+    output_dir = Path(tempfile.mkdtemp(prefix=f"{yesterday.replace('/', '')}-", dir=output_root))
+    output_file = output_dir / f"bioinfo_raw_{yesterday.replace('/', '')}.json"
+    with open(output_file, 'x', encoding='utf-8') as f:
         json.dump({
             "date": yesterday,
             "total": len(articles),
@@ -193,5 +198,11 @@ def main():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="获取 PubMed 生物信息学原始文献数据")
-    parser.parse_args()
-    raise SystemExit(main())
+    parser.add_argument("--output-dir", type=Path, default=Path.cwd() / "bioinfo-daily-output",
+                        help="本地输出根目录；每次运行创建独立子目录")
+    args = parser.parse_args()
+    try:
+        raise SystemExit(main(args.output_dir))
+    except OSError as error:
+        print(f"输出失败: {type(error).__name__}")
+        raise SystemExit(1)

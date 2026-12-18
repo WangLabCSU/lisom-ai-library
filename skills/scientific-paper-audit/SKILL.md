@@ -65,6 +65,12 @@ public resources, not participant-level raw data or laboratory notebooks.
 python3 scripts/extract_paper.py PAPER.pdf --out work/paper_extract
 ```
 
+The output directory must not already contain `full_text.txt` or `extract.json`;
+the extractor never overwrites them. DOI and accession fields are regex
+candidates and require authoritative lookup. A PDF without selectable text
+produces diagnostics and exit status 2; use OCR and inspect the original pages
+before drawing any conclusion.
+
 Read the complete methods, results, figure legends, data/code availability,
 ethics, funding, and conflicts. Record PDF page numbers for the evidence table.
 
@@ -132,7 +138,9 @@ python3 scripts/render_integrity_report.py report.json \
 ```
 
 The renderer uses HTML/CSS and local Google Chrome to produce selectable Chinese
-text. After rendering:
+text. It refuses to overwrite an existing HTML/PDF unless `--force` is supplied.
+Chrome runs with `--no-sandbox`; use only trusted local report JSON in an
+isolated environment, never on untrusted or shared production hosts. After rendering:
 
 1. confirm every page has selectable text and no blank/orphan page;
 2. inspect the cover, checklist table, resource table, conclusion, and evidence
@@ -182,5 +190,5 @@ the top-level `evidence` array.
 - `assets/integrity_report.html`: formal report template.
 - `assets/integrity_report.css`: compact A4 print stylesheet.
 - `references/integrity-schema.md`: integrity report JSON contract.
-- `scripts/render_report.py` and `assets/report.html`: legacy journal-review
+- `scripts/render_report.py` and `assets/report.html`: unregistered legacy journal-review
   renderer, not used for the formal integrity mode.

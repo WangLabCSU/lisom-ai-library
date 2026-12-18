@@ -47,9 +47,11 @@
 - 动物研究：ARRIVE。
 
 这些工具应以其官方版本和领域审查为准，本库 Skill 不能自动等同于正式偏倚评估。
+报告规范检查的是透明度和完整性，不是研究质量或真实性评分；系统综述的质量评价还需配合 AMSTAR 2/ROBIS 等适用工具，诊断/预后模型还需结合 PROBAST 及模型开发、验证和影响研究的具体语境。
 
 官方入口：
 
+- [EQUATOR Network](https://www.equator-network.org/)：按研究设计检索和核对报告规范官方页面。
 - [Cochrane RoB 2](https://www.riskofbias.info/rob-2)（聚类随机试验使用对应的聚类版本）
 - [ROBINS-I](https://www.riskofbias.info/robins-i)
 - [PROBAST](https://www.probast.org/)

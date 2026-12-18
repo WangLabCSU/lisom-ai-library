@@ -8,6 +8,8 @@ Bioinfo Daily - PubMed 文献日报生成器
 import requests
 import json
 import argparse
+from pathlib import Path
+import tempfile
 from datetime import datetime, timedelta
 from typing import List, Dict
 import xml.etree.ElementTree as ET
@@ -452,7 +454,7 @@ def generate_daily_report(articles: List[Dict], date: str) -> str:
 
     return "\n".join(report)
 
-def save_markdown_report(report_text: str, date: str) -> str:
+def save_markdown_report(report_text: str, date: str, output_dir: Path) -> str:
     """保存为 Markdown 格式，便于分享"""
     # 转换为 Markdown 格式
     md_content = report_text
@@ -463,13 +465,13 @@ def save_markdown_report(report_text: str, date: str) -> str:
     md_content = md_content.replace("🔍 精选", "## 🔍 精选")
 
     # 保存文件
-    md_file = f"/tmp/bioinfo_daily_{date.replace('/', '')}.md"
-    with open(md_file, 'w', encoding='utf-8') as f:
+    md_file = output_dir / f"bioinfo_daily_{date.replace('/', '')}.md"
+    with open(md_file, 'x', encoding='utf-8') as f:
         f.write(md_content)
 
     return md_file
 
-def main():
+def main(output_dir: Path | None = None):
     """主函数"""
     print("🔬 正在生成生物信息学日报...\n")
 
@@ -505,17 +507,18 @@ def main():
     print("\n" + report)
 
     # 保存到文本文件
-    output_file = f"/tmp/bioinfo_daily_{yesterday.replace('/', '')}.txt"
-    with open(output_file, 'w', encoding='utf-8') as f:
+    output_root = output_dir or Path.cwd() / "bioinfo-daily-output"
+    output_root.mkdir(parents=True, exist_ok=True)
+    output_dir = Path(tempfile.mkdtemp(prefix=f"{yesterday.replace('/', '')}-", dir=output_root))
+    output_file = output_dir / f"bioinfo_daily_{yesterday.replace('/', '')}.txt"
+    with open(output_file, 'x', encoding='utf-8') as f:
         f.write(report)
     print(f"\n📄 日报已保存: {output_file}")
 
     # 保存为 Markdown 格式，便于分享
-    md_file = save_markdown_report(report, yesterday)
+    md_file = save_markdown_report(report, yesterday, output_dir)
     print(f"📥 Markdown 格式: {md_file}")
-    print(f"\n💡 提示: 使用以下命令下载 Markdown 文件:")
-    print(f"   curl -o bioinfo_daily.md file://{md_file}")
-    print(f"   # 或在服务器上直接复制: cp {md_file} ./")
+    print("\n💡 提示: 本地输出目录已创建；不会自动发送到飞书。")
 
     # 在报告末尾添加下载链接信息
     report += f"\n\n{'=' * 60}\n"
@@ -528,5 +531,11 @@ def main():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="生成 PubMed 生物信息学日报")
-    parser.parse_args()
-    raise SystemExit(main())
+    parser.add_argument("--output-dir", type=Path, default=Path.cwd() / "bioinfo-daily-output",
+                        help="本地输出根目录；每次运行创建独立子目录，默认 ./bioinfo-daily-output")
+    args = parser.parse_args()
+    try:
+        raise SystemExit(main(args.output_dir))
+    except OSError as error:
+        print(f"输出失败: {type(error).__name__}")
+        raise SystemExit(1)

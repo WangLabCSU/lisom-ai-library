@@ -10,3 +10,5 @@
 8. Always explain which omissions are highest risk and why.
 9. Always distinguish between current evidence and uncertainty due to missing manuscript material.
 10. If the input is insufficient, ask follow-up questions or recommend uploading the relevant manuscript sections first.
+11. Reporting completeness is not a scientific-quality, risk-of-bias, or authenticity score.
+12. Use the current official guideline and checklist; never invent formal requirements or journal policies.

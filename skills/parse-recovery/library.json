@@ -2,7 +2,7 @@
   "name": "parse-recovery",
   "version": "0.1.0",
   "maturity": "experimental",
-  "description": "Detect, prevent, and recover Claude Code sessions affected by repeated GLM tool-call parse failures.",
+  "description": "Detect and recover Claude Code sessions after repeated tool-call parse failures using bounded transcript observations.",
   "permissions": ["session-transcript-read", "process", "filesystem"],
   "entrypoints": ["SKILL.md", "hooks/parse_fail_guard.sh", "scripts/manage_install.py", "scripts/install.sh", "scripts/uninstall.sh"],
   "python_dependencies": [],
@@ -15,7 +15,7 @@
   "components": [
     {
       "name": "parse-failure-hook",
-      "description": "Inspect a Claude Code transcript and inject mitigation guidance after repeated parse failures.",
+      "description": "Inspect an approved Claude Code transcript and suggest optional mitigations after repeated parse failures without causal claims.",
       "entrypoints": ["hooks/parse_fail_guard.sh"],
       "permissions": ["session-transcript-read", "process"]
     },

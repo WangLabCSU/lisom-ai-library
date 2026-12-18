@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import shutil
@@ -63,7 +64,13 @@ def prepare(report: dict) -> dict:
     report.setdefault("grade", grade_for(report["overall_score"]))
     report["score_angle"] = max(0, min(100, report["overall_score"]))
     for score in scores:
-        score["color"] = score_color(float(score["value"]))
+        value = float(score["value"])
+        weight = float(score.get("weight", 0))
+        if not math.isfinite(value) or not 0 <= value <= 100:
+            raise ValueError("legacy score values must be finite numbers between 0 and 100")
+        if not math.isfinite(weight) or weight < 0:
+            raise ValueError("legacy score weights must be finite non-negative numbers")
+        score["color"] = score_color(value)
     report["finding_counts"] = {
         priority: sum(1 for f in report.get("findings", []) if f.get("priority") == priority)
         for priority in ("P0", "P1", "P2")
@@ -107,6 +114,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--name")
     parser.add_argument("--keep-html", action="store_true")
+    parser.add_argument("--force", action="store_true", help="replace existing legacy HTML/PDF")
     args = parser.parse_args()
 
     report = prepare(json.loads(args.json.read_text(encoding="utf-8")))
@@ -114,6 +122,8 @@ def main() -> None:
     stem = slugify(args.name or report.get("title_en") or report.get("title_cn") or "report")
     html_path = args.out / f"{stem}.html"
     pdf_path = args.out / f"{stem}.pdf"
+    if not args.force and (html_path.exists() or html_path.is_symlink() or pdf_path.exists() or pdf_path.is_symlink()):
+        raise ValueError(f"refusing to overwrite existing legacy report: {html_path} or {pdf_path}; use --force explicitly")
 
     env = Environment(
         loader=FileSystemLoader(str(SKILL_ROOT / "assets")),
@@ -141,17 +151,16 @@ def main() -> None:
         ]
         subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
-    doc = fitz.open(pdf_path)
-    if len(doc) == 0:
-        raise RuntimeError("Chrome produced an empty PDF")
-    text_chars = len(doc[0].get_text())
-    if text_chars < 20:
-        raise RuntimeError("PDF first page has too little selectable text")
-    print(f"Wrote {pdf_path} ({len(doc)} pages, first-page chars={text_chars})")
+    with fitz.open(pdf_path) as doc:
+        if len(doc) == 0:
+            raise RuntimeError("Chrome produced an empty PDF")
+        page_char_counts = [len(page.get_text()) for page in doc]
+        empty_pages = [index for index, count in enumerate(page_char_counts, start=1) if count < 20]
+        if empty_pages:
+            raise RuntimeError(f"PDF pages have too little selectable text: {empty_pages}")
+        print(f"Wrote {pdf_path} ({len(doc)} pages, chars/page={page_char_counts})")
     print(f"Wrote {html_path}")
-    if not args.keep_html:
-        # Keep HTML by default for auditability; this branch documents intent.
-        pass
+    print("Note: --keep-html is retained for CLI compatibility; HTML is always retained for auditability.")
 
 
 if __name__ == "__main__":

@@ -14,6 +14,19 @@ from pathlib import Path
 MODULE_ROOT = Path(__file__).resolve().parent.parent
 STATE_NAME = ".lisom-parse-guard-install.json"
 BLOCK_START = "# Tool-call robustness (GLM backend)"
+LEGACY_BLOCK = """# Tool-call robustness (GLM backend)
+
+The GLM endpoint sometimes truncates streaming tool calls and misreports them
+as complete, which surfaces as "tool call could not be parsed". Keep tool args
+small to stay under the failure ceiling:
+
+- Never emit Bash commands with inline heredocs longer than ~40 lines. Write
+  the script to a file with the Write tool first, then run it.
+- One tool call per message when emitting large arguments; do not batch a long
+  Bash call with other long calls in the same turn.
+- Prefer `Write` for any content over ~50 lines; prefer short parameter values
+  everywhere else.
+"""
 
 
 def digest(content: bytes) -> str:
@@ -108,6 +121,28 @@ def block_bounds(text: str, block: str, state: dict) -> tuple[int, int]:
     return start, start + len(block)
 
 
+def managed_block(text: str, state: dict) -> str | None:
+    current = (MODULE_ROOT / "references" / "CLAUDE-md-snippet.md").read_text(encoding="utf-8").rstrip() + "\n"
+    legacy = LEGACY_BLOCK
+    for block, expected in (
+        (current, state.get("claude_block_sha256")),
+        (legacy, state.get("claude_block_sha256")),
+    ):
+        if expected == digest(block.encode()) and block in text:
+            return block
+    raise ValueError("Refusing to modify a modified CLAUDE.md robustness block")
+
+
+def block_start_marker(state: dict) -> str:
+    if state.get("claude_block_sha256") == digest(LEGACY_BLOCK.encode()):
+        return BLOCK_START
+    if state.get("claude_block_sha256") == digest((
+        (MODULE_ROOT / "references" / "CLAUDE-md-snippet.md").read_text(encoding="utf-8").rstrip() + "\n"
+    ).encode()):
+        return "# Tool-call robustness (parse failures)"
+    raise ValueError("Refusing to modify a modified CLAUDE.md robustness block")
+
+
 def install(config_dir: Path) -> None:
     state_path = config_dir / STATE_NAME
     files = owned_files(config_dir)
@@ -150,12 +185,19 @@ def install(config_dir: Path) -> None:
         raise ValueError(f"Refusing to modify symlink: {claude_path}")
     claude_text = claude_path.read_text(encoding="utf-8") if claude_path.exists() else ""
     block = (MODULE_ROOT / "references" / "CLAUDE-md-snippet.md").read_text(encoding="utf-8").rstrip() + "\n"
+    block_marker = block.splitlines()[0]
     claude_block_start = state.get("claude_block_start") if state is not None else None
     claude_separator = state.get("claude_separator") if state is not None else None
-    if BLOCK_START in claude_text:
-        if state is None or state.get("claude_block_sha256") != digest(block.encode()):
+    claude_needs_write = False
+    if BLOCK_START in claude_text or (state and block_start_marker(state) in claude_text):
+        if state is None:
             raise ValueError("Refusing to modify an unmanaged CLAUDE.md robustness block")
-        block_bounds(claude_text, block, state)
+        installed_block = managed_block(claude_text, state)
+        if installed_block != block:
+            start, end = block_bounds(claude_text, installed_block, state)
+            claude_text = claude_text[:start] + block + claude_text[end:]
+            claude_block_start = start
+            claude_needs_write = True
 
     snapshots = {path: path.read_bytes() if path.exists() else None for path in [*files.values(), settings_path, claude_path, state_path]}
     try:
@@ -170,11 +212,13 @@ def install(config_dir: Path) -> None:
         ):
             entries.append({"hooks": [{"type": "command", "command": hook_command, "timeout": 10}]})
         atomic_write(settings_path, (json.dumps(settings, ensure_ascii=False, indent=2) + "\n").encode())
-        if BLOCK_START not in claude_text:
+        if block_marker not in claude_text:
             separator = "" if not claude_text or claude_text.endswith("\n") else "\n"
             claude_block_start = len(claude_text) + len(separator) + 1
             claude_separator = separator
             atomic_write(claude_path, (claude_text + separator + "\n" + block).encode())
+        elif claude_needs_write:
+            atomic_write(claude_path, claude_text.encode())
         state_data = {
             "version": 1,
             "files": {name: {"sha256": digest(sources[name])} for name in files},
@@ -213,10 +257,10 @@ def uninstall(config_dir: Path) -> None:
 
     claude_text = claude_path.read_text(encoding="utf-8") if claude_path.exists() else ""
     block = (MODULE_ROOT / "references" / "CLAUDE-md-snippet.md").read_text(encoding="utf-8").rstrip() + "\n"
-    if BLOCK_START in claude_text:
-        if state.get("claude_block_sha256") != digest(block.encode()):
-            raise ValueError("Refusing to remove a modified CLAUDE.md robustness block")
-        block_bounds(claude_text, block, state)
+    block_marker = block_start_marker(state)
+    if block_marker in claude_text:
+        installed_block = managed_block(claude_text, state)
+        block_bounds(claude_text, installed_block, state)
 
     if settings_path.exists():
         if settings_path.is_symlink():
@@ -249,8 +293,8 @@ def uninstall(config_dir: Path) -> None:
     if claude_path.exists():
         if claude_path.is_symlink():
             raise ValueError(f"Refusing to modify symlink: {claude_path}")
-        if BLOCK_START in claude_text:
-            start, end = block_bounds(claude_text, block, state)
+        if block_marker in claude_text:
+            start, end = block_bounds(claude_text, installed_block, state)
             separator = state.get("claude_separator")
             prefix_end = start
             if isinstance(separator, str) and claude_text[start - len(separator) - 1:start] == separator + "\n":

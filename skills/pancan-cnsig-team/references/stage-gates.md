@@ -28,22 +28,27 @@ features, copy-number signatures, prognosis, and the tumor microenvironment.
   cohort table is written and no sample is dropped silently.
 - **S2 Features** — Compute CNV48 and the full sigminer feature set per context,
   then compare L1/L2 differences. **Gate:** feature matrices have identical rows
-  across contexts and spot checks reproduce the reference matrices.
+  across contexts and spot checks reproduce a named reference matrix, with its
+  source, version and numerical tolerance recorded in advance.
 - **S3 Signatures** — Fit SPA COSMIC v3.4 for every context, extract de novo
   NMF signatures using the Steele-style method, and measure cross-version
-  concordance. **Gate:** exposure matrices are non-negative with sensible sums,
-  and A2/A3 exposures reproduce the reference run.
+  concordance. **Gate:** exposure matrices are non-negative with defined,
+  justified sums, and any comparison with an A2/A3 reference run names the
+  immutable reference inputs, tool versions, seeds and predeclared tolerances.
 - **S4 Prognosis** — Build the survival table from GDC plus curated PFI, fit Cox
   and Kaplan–Meier models per context, and analyze hazard differences.
   **Gate:** proportional-hazards checks pass, FDR is controlled, and no batch
   information leaks into the predictors.
 - **S5 Microenvironment** — Compare TIMER3 multi-method correlations and
   signature-versus-infiltration differences across contexts. **Gate:**
-  multiple-testing control is applied and directionality is consistent with
-  known biology (for example, CN2-associated HRD/BRCA and CN3).
-- **S6 Integration and figures** — Produce publication-grade multi-panel
-  figures and source-data tables. **Gate:** every panel is scripted and the
-  independent senior expert has visually reviewed it.
+  multiple-testing control is applied. Directional hypotheses and analysis
+  strata must be specified before inspecting outcomes; a discordant or null
+  result is retained and investigated, not failed merely for contradicting
+  prior expectations (for example, assumptions about CN2/HRD/BRCA or CN3).
+- **S6 Integration and figures** — Produce reproducible multi-panel figures and
+  source-data tables. **Gate:** every panel is scripted, traceable to a committed
+  table, and visually reviewed by the independent senior expert. Journal
+  suitability requires external review and is not guaranteed.
 - **S7 Manuscript** — Draft the full manuscript, methods, and supplements.
   **Gate:** the senior expert completes an adversarial review, the PI performs a
   final read, and every number traces to a committed table in `results/`.

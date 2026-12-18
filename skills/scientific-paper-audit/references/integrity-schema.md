@@ -2,6 +2,9 @@
 
 The integrity renderer reads a report JSON with a top-level `integrity` object.
 Bibliographic fields come from the paper or an authoritative publication record.
+The renderer refuses existing HTML/PDF paths unless `--force` is explicitly used.
+It invokes local Chrome with `--no-sandbox`; run it only in a trusted, isolated
+environment. Passing `--force` permits replacement of the selected report files.
 
 ## Required Top-Level Fields
 

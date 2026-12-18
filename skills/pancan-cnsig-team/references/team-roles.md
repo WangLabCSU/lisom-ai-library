@@ -10,19 +10,18 @@ can be assigned to named human reviewers.
 | Role | Runtime type | Model guidance | Decision rights |
 |---|---|---|---|
 | PI (session agent or accountable human) | coordinator | session model | Scope, stage gates, scientific narrative, resource decisions, and final acceptance |
-| CN-signature expert | `cnsig-expert` | fast model | CNV48, sig_tally, SPA correctness, signature methods, and Steele-method fidelity |
-| Immunologist | `immunologist` | fast model | Tumor-microenvironment design, infiltration interpretation, and immune-phenotype validity |
-| Computational biologist | `compbio` | fast model | Pipeline code, QC, statistics, survival models, and reproducibility |
-| Independent senior expert | `senior-expert` | full reasoning model | Adversarial review of stage outputs; may veto a gate; remains outside the PI reporting line |
+| CN-signature expert | `cnsig-expert` | Task-appropriate | CNV48, sig_tally, SPA correctness, signature methods, and Steele-method fidelity |
+| Immunologist | `immunologist` | Task-appropriate | Tumor-microenvironment design, infiltration interpretation, and immune-phenotype validity |
+| Computational biologist | `compbio` | Task-appropriate | Pipeline code, QC, statistics, survival models, and reproducibility |
+| Independent senior expert | `senior-expert` | Independent, task-appropriate | Adversarial review of stage outputs; may veto a gate; remains outside the PI reporting line |
 
 ## Operating rules
 
 - Assign the exact role names only when matching role files are configured in the
   target runtime. Otherwise, provide the role contract and required task context
   directly in the subagent prompt.
-- Route searches, summaries, tables, code drafts, and routine reviews to a fast
-  model. Reserve a full reasoning model for adversarial senior review or after a
-  fast model fails the same gate twice.
+- Select models by task requirements and local governance; do not assume that
+  speed or reasoning labels establish domain competence.
 - Workers gather evidence and recommend decisions; they do not approve their own
   stage gates.
 - Give every worker the objective, stage, allowed inputs, required outputs,
