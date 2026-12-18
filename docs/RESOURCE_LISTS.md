@@ -21,6 +21,9 @@
 | [Awesome Bioinformatics Education](https://github.com/lskatz/awesome-bioinformatics-education) | 课程、教材与培训 | CC0-1.0 | 先修要求和数据政策以课程为准 |
 | [Awesome Single Cell](https://github.com/seandavi/awesome-single-cell) | 单细胞工具与数据资源 | MIT | 数据使用需遵守伦理和许可 |
 | [Awesome MCP Servers](https://github.com/punkpeye/awesome-mcp-servers) | 寻找 MCP 服务 | MIT | 启用前审查服务源码、版本、权限和凭据 |
+| [Understand Anything](https://github.com/KnowifyLab/Understand-Anything) | 将代码库、知识库或文档转为交互式知识图谱 | MIT | 需要完整插件与模型环境；私有代码和云端发布需审查数据边界 |
+
+Understand Anything 核对时约 9.7 万 stars，固定提交为 `516b0e604e01bb5c36d19b772bbbc59be7e9217c`。可先阅读[中文说明](https://github.com/KnowifyLab/Understand-Anything/blob/516b0e604e01bb5c36d19b772bbbc59be7e9217c/READMEs/README.zh-CN.md)或[在线演示](https://understand-anything.com/demo/)，再按上游安装说明部署完整插件。它会把源码发送给所配置的模型，首次全库分析可能消耗大量 token；`/understand-publish` 是可选云端服务，不是本地分析的必要条件。星数和可视化效果不证明图谱准确性，生成结果仍需回到源码核对。
 
 ## 单条外部资源 PR 评审
 

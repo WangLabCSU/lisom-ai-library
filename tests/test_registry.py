@@ -276,6 +276,7 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual({item["maturity"] for item in components}, {"reference-only"})
         self.assertEqual({item["repository"] for item in components}, {
             "anthropics/skills", "openai/skills", "K-Dense-AI/scientific-agent-skills", "wshobson/agents",
+            "KnowifyLab/Understand-Anything",
         })
         for item in components:
             with self.subTest(key=item["key"]):

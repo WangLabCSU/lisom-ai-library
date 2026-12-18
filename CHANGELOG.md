@@ -1,5 +1,11 @@
 # 变更日志
 
+## 新增 Understand Anything 参考入口 — 2026-12-18
+
+- 在资源导航清单和 README 中收录 `KnowifyLab/Understand-Anything`，提供中文说明、代码库分析 Skill 和在线演示入口。
+- 在外部 Skill 检索目录中登记 `understand-anything-codebase-graph`，固定提交并保留 MIT 许可证来源。
+- 明确它需要完整插件而非单独复制 Skill，并提示模型数据边界、token 成本和可选云端发布；星数不作为质量证明。
+
 ## 独立全库复核与安全加固 — 2026-12-18
 
 - 将 `parse-recovery` 的归因、失败率和上下文阈值改为有边界的观察；移除私有端点与私有记忆依赖，保留旧版所有权块的兼容卸载。

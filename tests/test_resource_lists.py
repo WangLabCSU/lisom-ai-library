@@ -21,6 +21,7 @@ class ResourceListTests(unittest.TestCase):
         identifiers = [item["id"] for item in self.resources]
         self.assertEqual(len(identifiers), len(set(identifiers)))
         self.assertIn("wanglabcsu-curated-list", identifiers)
+        self.assertIn("understand-anything", identifiers)
         for item in self.resources:
             with self.subTest(resource=item["id"]):
                 self.assertTrue(required <= item.keys())
@@ -62,6 +63,18 @@ class ResourceListTests(unittest.TestCase):
             with self.subTest(resource=item["id"]):
                 self.assertRegex(item["url"], re.compile(r"^https://github\.com/[^\s]+$"))
                 self.assertRegex(item["license_url"], re.compile(r"^https://github\.com/[^\s]+$"))
+
+    def test_understand_anything_is_indexed_with_reuse_boundaries(self):
+        resource = next(item for item in self.resources if item["id"] == "understand-anything")
+        self.assertEqual(resource["repository"], "KnowifyLab/Understand-Anything")
+        self.assertEqual(resource["license"], "MIT")
+        self.assertIn("token", resource["notes"])
+        self.assertIn("Understand Anything", (ROOT / "README.md").read_text())
+        components = json.loads((ROOT / "catalog" / "ai_components.json").read_text())
+        skill = next(item for item in components if item["key"] == "understand-anything-codebase-graph")
+        self.assertEqual(skill["maturity"], "reference-only")
+        self.assertEqual(skill["upstream_commit"], resource["upstream_commit"])
+        self.assertIn("完整插件", skill["description"])
 
 
 if __name__ == "__main__":

@@ -50,10 +50,13 @@ PYTHONPATH=src python3 -m lisom_ai_library show --source all --key anthropic-pdf
 | 文献综述、同行评议 | `kdense-literature-review`、`kdense-peer-review` | `K-Dense-AI/scientific-agent-skills` |
 | RNA-seq 差异表达、Nextflow | `kdense-pydeseq2`、`kdense-nextflow` | `K-Dense-AI/scientific-agent-skills` |
 | Python 测试、GitHub Actions 模板 | `wshobson-python-testing-patterns`、`wshobson-github-actions-templates` | `wshobson/agents` |
+| 代码库架构图谱、知识库可视化 | `understand-anything-codebase-graph` | `KnowifyLab/Understand-Anything` |
 
 完整字段见 [`catalog/ai_components.json`](../catalog/ai_components.json)。登记日期为 2026-12-18；固定提交是当时的核对点，不代表永远最新。
 
 这些只是入口，不是质量排行榜。Anthropic 的示例 Skill 主要用于展示模式；OpenAI 仓库按逐 Skill 许可证授权；K-Dense 明确提示合集包含社区贡献；wshobson 的插件还可能包含 Skill 之外的 Agent、命令和 hooks。安装前应阅读具体目录，而不是只看仓库首页。
+
+`understand-anything-codebase-graph` 是完整插件的入口，不是自包含 Skill。不要按下一节只复制一个目录的方式安装它；请阅读[上游中文安装说明](https://github.com/KnowifyLab/Understand-Anything/blob/516b0e604e01bb5c36d19b772bbbc59be7e9217c/READMEs/README.zh-CN.md)，安装完整插件及其脚本依赖。上游提供 Claude Code 插件安装和交互式安装器；交互式安装器会修改客户端技能链接，执行前须审查脚本。分析前确认源码外传、模型供应商、token 成本及 `.ua/` 输出目录；不要把私有或保密代码发送给未经批准的模型，也不要默认启用云端发布。
 
 许可证也可能存在歧义。例如 `kdense-nextflow` 的 `SKILL.md` 写 Apache-2.0，但上游仓库根是 MIT，目录内没有单独的许可证文件。本库保留这一差异并明确提示，不替上游做法律判断；修改或再分发前应联系维护者确认。
 

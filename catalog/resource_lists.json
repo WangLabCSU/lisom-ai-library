@@ -146,5 +146,35 @@
     "reviewed_at": "2026-12-18",
     "status": "reference-only",
     "notes": "目录中每个 MCP 服务有自己的源码、许可证和安全边界，不能因列入目录就直接启用。"
+  },
+  {
+    "id": "understand-anything",
+    "name": "Understand Anything",
+    "category": "ai",
+    "url": "https://github.com/KnowifyLab/Understand-Anything",
+    "description": "将代码库、知识库或文档转换为可探索、可搜索、可对话的交互式知识图谱。",
+    "use_when": "需要理解陌生代码库的架构、依赖、变更影响，或把 LLM Wiki 转为可视化知识图谱时使用。",
+    "entrypoints": [
+      {
+        "label": "中文 README",
+        "url": "https://github.com/KnowifyLab/Understand-Anything/blob/516b0e604e01bb5c36d19b772bbbc59be7e9217c/READMEs/README.zh-CN.md"
+      },
+      {
+        "label": "代码库分析 Skill",
+        "url": "https://github.com/KnowifyLab/Understand-Anything/tree/516b0e604e01bb5c36d19b772bbbc59be7e9217c/understand-anything-plugin/skills/understand"
+      },
+      {
+        "label": "云端发布说明",
+        "url": "https://github.com/KnowifyLab/Understand-Anything/blob/516b0e604e01bb5c36d19b772bbbc59be7e9217c/docs/cloud.md"
+      }
+    ],
+    "repository": "KnowifyLab/Understand-Anything",
+    "default_branch": "main",
+    "upstream_commit": "516b0e604e01bb5c36d19b772bbbc59be7e9217c",
+    "license": "MIT",
+    "license_url": "https://github.com/KnowifyLab/Understand-Anything/blob/516b0e604e01bb5c36d19b772bbbc59be7e9217c/LICENSE",
+    "reviewed_at": "2026-12-18",
+    "status": "reference-only",
+    "notes": "核对时约 9.7 万 stars；星数不证明质量。分析会调用模型并可能消耗大量 token，云端发布是可选付费服务；私有代码需先审查数据处理边界，不应直接上传保密数据。"
   }
 ]

@@ -68,13 +68,13 @@ PYTHONPATH=src python3 -m lisom_ai_library list --source all --kind skill --quer
 PYTHONPATH=src python3 -m lisom_ai_library show --source all --key kdense-literature-review
 ```
 
-当前入口覆盖 Anthropic、OpenAI、K-Dense 科学技能和 wshobson 开发技能等合集。`reference-only` 表示只登记来源与路径，**不包含第三方源码，也不表示本库已执行或验证**。
+当前入口覆盖 Anthropic、OpenAI、K-Dense 科学技能、wshobson 开发技能和 [Understand Anything](https://github.com/KnowifyLab/Understand-Anything) 代码库知识图谱等合集。`reference-only` 表示只登记来源与路径，**不包含第三方源码，也不表示本库已执行或验证**。
 
 [第三方 Skill 使用指南](docs/EXTERNAL_SKILLS.md) 提供从任务检索、固定提交、只复制单个目录、客户端发现、安全检查到更新与贡献的完整命令。第一次使用外部合集请先读该指南；本库维护模块仍使用上面的 `lisom-ai install` 安装。
 
 ## 找学习材料、科研工具和资源库
 
-不知道学什么、用什么软件或数据库时，查看独立的 [资源导航清单](docs/RESOURCE_LISTS.md)，其中包含团队维护的 [Curated-List](https://github.com/WangLabCSU/Curated-List) 以及生信、单细胞、教育和 MCP 资源库。
+不知道学什么、用什么软件或数据库时，查看独立的 [资源导航清单](docs/RESOURCE_LISTS.md)，其中包含团队维护的 [Curated-List](https://github.com/WangLabCSU/Curated-List)、[Understand Anything](https://github.com/KnowifyLab/Understand-Anything) 代码库知识图谱，以及生信、单细胞、教育和 MCP 资源库。
 
 资源导航与可安装能力分开：清单中的项目不能交给 `lisom-ai install`，收录也不代表本库已验证其质量或安全性。
 
