@@ -148,6 +148,27 @@ def load_catalog_components(root: Path | None = None) -> list[dict]:
     for index, item in enumerate(items):
         if not isinstance(item, dict):
             raise ValueError(f"catalog/ai_components.json item {index} must be an object")
+        for field in ("key", "repository", "url"):
+            if not isinstance(item.get(field), str) or not item[field].strip():
+                raise ValueError(f"catalog/ai_components.json item {index} {field} must be non-empty text")
+        for field in ("description", "license", "license_url"):
+            if not isinstance(item.get(field), str) or not item[field].strip():
+                raise ValueError(f"catalog/ai_components.json item {index} {field} must be non-empty text")
+        if not re.fullmatch(r"https://github\.com/[^\s]+", item["license_url"]):
+            raise ValueError(f"catalog/ai_components.json item {index} license_url must be a GitHub URL")
+        if not NAME_PATTERN.fullmatch(item["key"]):
+            raise ValueError(f"catalog/ai_components.json item {index} has invalid key: {item['key']!r}")
+        repository = item["repository"]
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+            raise ValueError(f"catalog/ai_components.json item {index} repository must be owner/repo")
+        if not re.fullmatch(r"https://github\.com/[^\s]+", item["url"]):
+            raise ValueError(f"catalog/ai_components.json item {index} url must be a GitHub URL")
+        source_path = item["url"].removeprefix(f"https://github.com/{repository}/")
+        if source_path == item["url"]:
+            raise ValueError(f"catalog/ai_components.json item {index} url must match repository")
+        source_path = source_path.split("?", 1)[0]
+        if source_path.split("/", 1)[0] not in {"tree", "blob"} or len(source_path.split("/")) < 3:
+            raise ValueError(f"catalog/ai_components.json item {index} url must identify a repository path")
         kind = item.get("type")
         if kind not in COMPONENT_KINDS:
             raise ValueError(f"catalog/ai_components.json item {index} has invalid type: {kind!r}")
@@ -155,6 +176,20 @@ def load_catalog_components(root: Path | None = None) -> list[dict]:
         if not isinstance(path_value, str) or not path_value:
             raise ValueError(f"catalog/ai_components.json item {index} path must be non-empty text")
         path = Path(path_value)
+        if not is_safe_relative_path(path_value):
+            raise ValueError(f"catalog/ai_components.json item {index} path must be a safe relative path")
+        if item.get("upstream_commit") is not None and not re.fullmatch(r"[0-9a-f]{40}", item["upstream_commit"]):
+            raise ValueError(f"catalog/ai_components.json item {index} upstream_commit must be a full Git SHA")
+        if kind == "skill" and path.name != "SKILL.md":
+            raise ValueError(f"catalog/ai_components.json item {index} skill path must end in SKILL.md")
+        maturity = item.get("maturity", "reference-only")
+        if maturity != "reference-only":
+            raise ValueError(f"catalog/ai_components.json item {index} maturity must be reference-only")
+        if item.get("upstream_commit") and f"/{item['upstream_commit']}/" not in item["url"]:
+            raise ValueError(f"catalog/ai_components.json item {index} url must match upstream_commit")
+        source_directory = path_value.removesuffix("/SKILL.md") if kind == "skill" else str(Path(path_value).parent)
+        if source_directory and f"/{source_directory}" not in item["url"]:
+            raise ValueError(f"catalog/ai_components.json item {index} url must match upstream path")
         if kind == "skill":
             name = path.parent.name
         elif path.name in {"AGENTS.md", "CLAUDE.md"}:
@@ -172,11 +207,17 @@ def load_catalog_components(root: Path | None = None) -> list[dict]:
                 "name": name,
                 "kind": kind,
                 "version": item.get("version", "reference"),
-                "maturity": item.get("maturity", "reference-only"),
+                "maturity": maturity,
+                "permissions": ["network", "process", "filesystem"],
+                "entrypoints": [path_value],
+                "installable": False,
                 "manifest": "catalog/ai_components.json",
                 "source_kind": "catalog",
             }
         )
+    keys = [component["key"] for component in components]
+    if len(keys) != len(set(keys)):
+        raise ValueError("catalog/ai_components.json keys must be unique")
     return components
 
 

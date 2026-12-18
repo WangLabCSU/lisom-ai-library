@@ -261,12 +261,90 @@ class RegistryTests(unittest.TestCase):
             for payload, message in (
                 ({"not": "a list"}, "JSON array"),
                 ([1], "must be an object"),
-                ([{"type": "skill", "path": 42}], "path must be non-empty text"),
+                ([{"type": "skill", "path": 42}], "key must be non-empty text"),
             ):
                 with self.subTest(payload=payload):
                     catalog.write_text(json.dumps(payload))
                     with self.assertRaisesRegex(ValueError, message):
                         load_catalog_components(root)
+
+    def test_external_skill_catalog_is_discoverable_but_not_maintained(self):
+        from lisom_ai_library.registry import load_catalog_components
+
+        components = load_catalog_components(ROOT)
+        self.assertGreaterEqual(len(components), 15)
+        self.assertEqual({item["maturity"] for item in components}, {"reference-only"})
+        self.assertEqual({item["repository"] for item in components}, {
+            "anthropics/skills", "openai/skills", "K-Dense-AI/scientific-agent-skills", "wshobson/agents",
+        })
+        for item in components:
+            with self.subTest(key=item["key"]):
+                self.assertEqual(item["source_kind"], "catalog")
+                self.assertFalse(item["installable"])
+                self.assertEqual(item["permissions"], ["network", "process", "filesystem"])
+                self.assertEqual(item["entrypoints"], [item["path"]])
+                self.assertEqual(len(item["upstream_commit"]), 40)
+                self.assertNotIn("parent", item)
+
+    def test_external_catalog_validation_rejects_unsafe_or_misleading_entries(self):
+        from lisom_ai_library.registry import load_catalog_components
+
+        valid = {
+            "key": "demo-skill", "repository": "example/demo", "type": "skill",
+            "path": "skills/demo/SKILL.md", "url": "https://github.com/example/demo/tree/main/skills/demo",
+            "description": "Demo", "license": "MIT",
+            "license_url": "https://github.com/example/demo/blob/main/LICENSE",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "catalog").mkdir()
+            catalog = root / "catalog" / "ai_components.json"
+            for field, value, message in (
+                ("key", "Invalid Key", "invalid key"),
+                ("key", "example/demo:skill", "invalid key"),
+                ("repository", "not-a-repository", "owner/repo"),
+                ("url", "https://example.test/demo", "GitHub URL"),
+                ("url", "https://github.com/example/demo", "match repository"),
+                ("url", "https://github.com/example/other/tree/main/skills/demo", "match repository"),
+                ("path", "../outside/SKILL.md", "safe relative path"),
+                ("path", "skills/demo/README.md", "SKILL.md"),
+                ("path", "skills/other/SKILL.md", "upstream path"),
+                ("maturity", "stable", "reference-only"),
+                ("upstream_commit", "main", "full Git SHA"),
+                ("upstream_commit", "a" * 40, "match upstream_commit"),
+                ("description", "", "non-empty text"),
+                ("license_url", "file:///tmp/LICENSE", "GitHub URL"),
+            ):
+                with self.subTest(field=field, value=value):
+                    catalog.write_text(json.dumps([{**valid, field: value}]))
+                    with self.assertRaisesRegex(ValueError, message):
+                        load_catalog_components(root)
+            catalog.write_text(json.dumps([valid, valid]))
+            with self.assertRaisesRegex(ValueError, "keys must be unique"):
+                load_catalog_components(root)
+
+    def test_external_catalog_cli_search_show_and_install_boundary(self):
+        environment = {**__import__("os").environ, "PYTHONPATH": str(ROOT / "src")}
+        listed = subprocess.run(
+            [sys.executable, "-m", "lisom_ai_library", "list", "--source", "all", "--kind", "skill", "--query", "文献", "--json"],
+            capture_output=True, text=True, env=environment,
+        )
+        self.assertEqual(listed.returncode, 0, listed.stderr)
+        self.assertIn("literature-review", listed.stdout)
+        shown = subprocess.run(
+            [sys.executable, "-m", "lisom_ai_library", "show", "--source", "all", "--key", "anthropic-pdf"],
+            capture_output=True, text=True, env=environment,
+        )
+        self.assertEqual(shown.returncode, 0, shown.stderr)
+        self.assertIn("Reference only", shown.stdout)
+        self.assertIn("License URL", shown.stdout)
+        with tempfile.TemporaryDirectory() as directory:
+            installed = subprocess.run(
+                [sys.executable, "-m", "lisom_ai_library", "install", "--module", "literature-review", "--target", directory],
+                capture_output=True, text=True, env=environment,
+            )
+            self.assertNotEqual(installed.returncode, 0)
+            self.assertIn("Unknown installable", installed.stderr)
 
     def test_install_filters_local_artifacts_and_preserves_env_example(self):
         import lisom_ai_library.cli as cli

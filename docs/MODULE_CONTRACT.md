@@ -34,16 +34,22 @@
 
 ## 外部参考目录
 
-`catalog/ai_components.json` 当前为空。若未来登记外部参考项，每项应包含：
+`catalog/ai_components.json` 登记可检索但未 vendoring 的外部参考项，目前包含文档处理、科研和开发类的精选 Skill。每项应包含：
 
 - `key`：稳定且唯一的目录 key。
 - `repository`：上游 `owner/repo`。
 - `type`：本契约支持的能力类型。
 - `path`：上游仓库内的相对路径。
 - `url`：可公开访问的上游页面。
-- 可选 `version`、`maturity` 和说明字段。
+- `description`：面向使用者的任务说明，不得以目录收录代替质量证明。
+- `license` 与 `license_url`：上游声明的许可证和具体许可证文件；逐目录授权时不得套用仓库根许可证。
+- `upstream_commit`：登记时核对的完整 40 位提交 SHA，用于固定来源。
+- `reviewed_at`：ISO 日期，只记录目录核对日期，不表示代码审核通过。
+- 可选 `tasks`、`collection` 和 `notes`：中文检索词、合集名称与使用边界。
 
-这些条目只用于发现，不表示已验证、可自动安装或获得再分发授权。`reference-only` 不是模块成熟度，也不是科学有效性声明。
+外部条目的 `key` 必须唯一且为小写连字符，`repository` 使用 `owner/repo`，`url` 和 `license_url` 必须是 GitHub URL。Skill 的 `path` 必须安全、相对且以 `SKILL.md` 结尾。`maturity` 固定为 `reference-only`；这些条目只用于发现，不表示已验证、可自动安装或获得再分发授权。`reference-only` 不是科学有效性声明。
+
+不要把外部条目加入 `lisom-ai install` 的候选范围。需要正式复用时，按贡献流程审核源码与许可证，收录为独立模块并补充测试；只需要导航时保留 `reference-only` 即可。
 
 ## 权限类别
 

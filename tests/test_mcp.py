@@ -169,10 +169,12 @@ class MCPTests(unittest.TestCase):
             root = Path(directory)
             (root / "catalog").mkdir()
             (root / "skills").mkdir()
-            key = "example/demo:skill:skills/demo/SKILL.md"
+            key = "example-demo"
             (root / "catalog" / "ai_components.json").write_text(json.dumps([{
                 "key": key, "repository": "example/demo", "type": "skill",
-                "path": "skills/demo/SKILL.md", "url": "https://example.test/demo",
+                "path": "skills/demo/SKILL.md", "url": "https://github.com/example/demo/tree/main/skills/demo",
+                "description": "Demo external skill", "license": "MIT",
+                "license_url": "https://github.com/example/demo/blob/main/LICENSE",
             }]))
             request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "lisom_show", "arguments": {"key": key}}}
             output = io.StringIO()

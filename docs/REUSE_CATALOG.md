@@ -1,6 +1,6 @@
 # 独立复用目录
 
-完整机器可读清单见各模块的 `library.json`，发现入口为 `lisom-ai list`。
+完整机器可读清单见各模块的 `library.json`，发现入口为 `lisom-ai list`。第三方大型合集的精选入口另见 [第三方 Skill 使用指南](EXTERNAL_SKILLS.md)，通过 `lisom-ai list --source all` 检索；这些条目是 `reference-only`，不包含在本目录的已维护模块中。
 
 ## Skills 与组件
 

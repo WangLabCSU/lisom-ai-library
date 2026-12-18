@@ -1,5 +1,13 @@
 # 变更日志
 
+## 第三方 Skill 导航与使用指引 — 2026-12-18
+
+- 新增 15 个 `reference-only` 外部 Skill 条目，覆盖 Anthropic、OpenAI、K-Dense 科学技能和 wshobson 开发技能。
+- 外部目录记录固定提交、原始路径、任务关键词、具体许可证链接和核对日期，可由 `list --source all` 与 `show --key` 检索。
+- 新增第三方 Skill 使用指南，提供固定提交、稀疏检出、单目录复制、客户端发现、交互式安装器、上游搜索、验收、更新与贡献流程。
+- 严格校验外部目录的 key、来源、路径、提交、许可证和成熟度；外部条目仍不可由 `lisom-ai install` 安装。
+- 修复外部条目默认权限和入口缺失导致 `show` 报错的问题，并补充 CLI、注册表和 MCP 回归测试。
+
 ## 0.1.0 — 2026-12-17
 
 - 建立 10 个 Skill、9 个独立组件、3 个 managed MCP 模板和 4 个 Prompt/Agent/Workflow。

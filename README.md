@@ -59,9 +59,23 @@ lisom-ai install --module evidence-level-ranker --target ~/.agents/skills
 PYTHONPATH=src python3 -m lisom_ai_library list
 ```
 
+## 使用第三方大型 Skill 合集
+
+不想从零写工作流时，不用先猜上游，也不用把几千个 Skill 全部装进 agent。先检索本库整理的**精选外部入口**：
+
+```bash
+PYTHONPATH=src python3 -m lisom_ai_library list --source all --kind skill --query 文献
+PYTHONPATH=src python3 -m lisom_ai_library show --source all --key kdense-literature-review
+```
+
+当前入口覆盖 Anthropic、OpenAI、K-Dense 科学技能和 wshobson 开发技能等合集。`reference-only` 表示只登记来源与路径，**不包含第三方源码，也不表示本库已执行或验证**。
+
+[第三方 Skill 使用指南](docs/EXTERNAL_SKILLS.md) 提供从任务检索、固定提交、只复制单个目录、客户端发现、安全检查到更新与贡献的完整命令。第一次使用外部合集请先读该指南；本库维护模块仍使用上面的 `lisom-ai install` 安装。
+
 ## 按需要阅读
 
 - [如何使用](docs/USAGE.md)：安装、检索、Skill/Component 调用、MCP 配置、Prompt/Agent/Workflow 使用与排错。
+- [第三方 Skill 使用指南](docs/EXTERNAL_SKILLS.md)：大型合集怎么搜、怎么选、怎么安全安装，以及何时收录进本库。
 - [何时贡献以及如何贡献](CONTRIBUTING.md)：Issue 与 PR 的选择、新增模块流程、清单示例和验收标准。
 - [团队采用与维护](docs/TEAM_GUIDE.md)：选型、权限、依赖、成熟度、版本与升级。
 - [科研使用规范](docs/SCIENTIFIC_USE.md)：证据边界、统计与因果限制、人工复核和输出记录。

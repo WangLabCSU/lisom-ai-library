@@ -166,6 +166,8 @@ def command_show(args: argparse.Namespace) -> int:
     print(f"Description: {module['description']}")
     print(f"Permissions: {', '.join(module['permissions']) or 'none declared'}")
     print(f"Entrypoints: {', '.join(module['entrypoints']) or 'configuration only'}")
+    if module.get("source_kind") == "catalog":
+        print("Reference only: source is not bundled, installed, executed, or validated by this library.")
     if module["kind"] == "mcp":
         print(f"Management: {module['management']}")
         print(f"Transport: {module['transport']}")
@@ -175,6 +177,12 @@ def command_show(args: argparse.Namespace) -> int:
         print(f"Required environment variables: {', '.join(module['required_env']) or 'none'}")
         if module.get("upstream"):
             print(f"Upstream: {module['upstream']}")
+    if module.get("upstream_commit"):
+        print(f"Upstream commit: {module['upstream_commit']}")
+    if module.get("license"):
+        print(f"License: {module['license']}")
+    if module.get("license_url"):
+        print(f"License URL: {module['license_url']}")
     if module.get("python_dependencies"):
         print(f"Python dependencies: {', '.join(module['python_dependencies'])}")
     if module.get("external_requirements"):
@@ -185,6 +193,8 @@ def command_show(args: argparse.Namespace) -> int:
         print(f"Source URL: {module['url']}")
     if module.get("key"):
         print(f"Catalog key: {module['key']}")
+    if module.get("source_kind") == "catalog":
+        print("Usage and pinned-copy commands: docs/EXTERNAL_SKILLS.md")
     return 0
 
 

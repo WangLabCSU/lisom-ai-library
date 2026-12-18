@@ -8,6 +8,7 @@
 - `skills/*/library.json`：Skill 和独立组件清单。
 - `prompts/*/library.json`：Prompt、Agent 与 Workflow 清单。
 - `mcp/catalog.json`：MCP 服务目录；`mcp/servers/lisom_catalog/` 为只读检索服务。
+- `catalog/ai_components.json` 与 `docs/EXTERNAL_SKILLS.md`：第三方 Skill 参考目录及使用流程；只登记来源，不 vendoring 源码。
 - `scripts/audit_public.py`：公开内容、许可证与敏感信息审计。
 - `tests/`：模块、安装、MCP、来源和安全测试。
 

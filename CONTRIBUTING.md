@@ -48,6 +48,7 @@ Issue 应说明：任务场景、现有模块为何不够、预期输入输出�
 | Workflow 模板 | `prompts/<name>/` | 惰性模板、触发条件、权限、人工关口、测试 |
 | MCP 服务 | `mcp/servers/<name>/` | 服务源码、协议测试、权限与依赖说明；在 `mcp/catalog.json` 登记 |
 | 外部 MCP 参考 | `mcp/catalog.json` | 仅脱敏登记，不写本机端点或真实凭据；不创建独立服务目录 |
+| 第三方 Skill 导航 | `catalog/ai_components.json` | 固定提交、原始路径、许可证链接、任务说明；只登记 `reference-only`，不复制源码 |
 
 新增目录前先运行：
 
@@ -56,6 +57,10 @@ lisom-ai list --query <关键词>
 ```
 
 如果现有 Skill 只增加一个入口，优先新增组件，而不是复制整个工作流。
+
+只想让成员更容易找到某个第三方 Skill 时，添加外部参考条目即可，不要把整个合集下载进仓库。条目必须使用小写连字符 `key`、`owner/repo`、完整提交 SHA、以 `SKILL.md` 结尾的安全相对路径，以及具体许可证链接。`reference-only` 只表示可发现，不表示已审核或可自动安装。格式见 [模块契约](docs/MODULE_CONTRACT.md#外部参考目录)，使用说明见 [第三方 Skill 使用指南](docs/EXTERNAL_SKILLS.md)。
+
+确认团队需要固定版本、适配或独立测试时，再走完整模块收录流程，并遵守上游许可证。不能因为来源公开就默认可以再分发。
 
 ## 5. 新增或更新模块的标准流程
 

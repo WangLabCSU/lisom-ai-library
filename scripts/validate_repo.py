@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from lisom_ai_library.registry import load_modules, validate_module
+from lisom_ai_library.registry import load_catalog_components, load_modules, validate_module
 
 
 def validate() -> dict:
@@ -33,6 +33,10 @@ def validate() -> dict:
             errors.append(f"{relative}: unclosed code fence")
     for module in load_modules(ROOT):
         errors.extend(validate_module(module, ROOT))
+    try:
+        load_catalog_components(ROOT)
+    except ValueError as error:
+        errors.append(str(error))
     for path in sorted(ROOT.rglob("*.py")):
         if any(part in {".git", ".venv", "__pycache__", "build", "dist"} for part in path.relative_to(ROOT).parts):
             continue

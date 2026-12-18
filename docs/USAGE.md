@@ -56,14 +56,20 @@ Skill、Prompt、Agent 和 Workflow 的 `show --json` 包含各自清单中的�
 
 ### 1.4 外部 Skill 合集与本库的关系
 
-本库不会自动扫描、导入或执行你另存的第三方 Skill 合集。对于包含数千个 Skill 的合集，推荐按需使用，而不是全部加载：
+本库不会自动扫描、导入或执行你另存的第三方 Skill 合集，但提供了经过整理的精选入口，避免初学者只能自己去上游盲目搜索：
 
-1. 先在上合集中按任务搜索 `SKILL.md`，检查目录结构、来源、许可证、更新时间和脚本。
-2. 只把选中的 Skill 目录复制到当前 agent 的技能目录，或让 agent 在限定目录内读取它；不要修改合集原始目录。
-3. 阅读该 Skill 的输入、输出、权限和依赖，用无敏感数据的小样本试运行，再人工核对结果。
-4. 需要团队复用时，按 [模块契约](MODULE_CONTRACT.md) 收录进本库并补充 `library.json`、来源、许可证、适配说明和测试；不要直接把整个合集提交进来。
+```bash
+# 默认只显示本库维护模块；all 才包含外部参考条目
+lisom-ai list --source all --kind skill --query pdf
+lisom-ai list --source all --kind skill --query 文献
 
-`catalog/ai_components.json` 用于登记尚未正式收录的外部参考项，当前为空。录入后可用 `lisom-ai list --source all --kind skill` 或 `lisom-ai show --source all --key KEY` 检索。`reference-only` 仅表示可发现，不表示已验证、可自动安装或获得再分发授权；安装前仍需阅读上游许可证。
+# key 来自 list 结果或 catalog/ai_components.json
+lisom-ai show --source all --key kdense-literature-review
+```
+
+`reference-only` 仅表示来源与路径可发现，不表示已验证、可自动安装或获得再分发授权。外部条目不会出现在 `lisom-ai install --module NAME` 的安装范围内。
+
+从固定提交只复制一个 Skill、使用交互式安装器、检查客户端目录、更新和贡献的完整步骤见 [第三方 Skill 使用指南](EXTERNAL_SKILLS.md)。不要一次加载整个合集；安装前阅读上游许可证、脚本和权限要求。
 
 ## 2. 安装并使用 Skill 或 Component
 
@@ -195,6 +201,7 @@ lisom-ai install-mcp --module lisom-catalog --target ../lisom-ai-mcp.local.toml
 
 - `lisom_search`：按关键词和类型检索维护模块。
 - `lisom_show`：按名称或目录 key 查看一个模块。
+- `lisom_search` 也会返回 `reference-only` 外部 Skill；需要固定来源时用 `lisom_show` 的 `key` 参数，避免同名条目歧义。
 
 如果客户端无法启动服务，先检查 Python 3.11+、`LISOM_AI_LIBRARY_ROOT` 是否指向仓库根目录，以及客户端是否支持 stdio MCP。
 
