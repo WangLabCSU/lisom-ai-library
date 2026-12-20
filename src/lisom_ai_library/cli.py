@@ -423,6 +423,8 @@ def rollback_installations(installed: list[Path], identities: dict) -> None:
                 shutil.rmtree(partial)
         except OSError:
             continue
+    for descriptor in identities.values():
+        os.close(descriptor)
 
 
 def command_doctor(args: argparse.Namespace) -> int:
