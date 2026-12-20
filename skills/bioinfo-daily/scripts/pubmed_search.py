@@ -78,8 +78,7 @@ def get_yesterday_date() -> str:
     return yesterday.strftime("%Y/%m/%d")
 
 def search_pubmed(query: str, date: str, max_results: int = 100, *, raise_on_error: bool = False) -> List[str]:
-    """搜索 PubMed 文献"""
-    # 添加日期限制（前一天）
+    """按前一天出版日期检索 PubMed 文献，不代表 PubMed 当日新增录入。"""
     date_query = f"({query}) AND ({date}[PDAT])"
 
     # 第一步：搜索获取 PMIDs
@@ -134,7 +133,7 @@ def fetch_article_details(pmids: List[str], *, raise_on_error: bool = False) -> 
             try:
                 # 提取标题
                 title_elem = article.find(".//ArticleTitle")
-                title = title_elem.text if title_elem is not None else "N/A"
+                title = "".join(title_elem.itertext()) if title_elem is not None else "N/A"
 
                 # 提取期刊名
                 journal_elem = article.find(".//Journal/Title")
@@ -142,7 +141,7 @@ def fetch_article_details(pmids: List[str], *, raise_on_error: bool = False) -> 
 
                 # 提取摘要
                 abstract_elems = article.findall(".//Abstract/AbstractText")
-                abstract = " ".join([elem.text for elem in abstract_elems if elem.text]) or "N/A"
+                abstract = " ".join(["".join(elem.itertext()) for elem in abstract_elems]) or "N/A"
 
                 # 提取作者
                 author_elems = article.findall(".//Author/LastName")
@@ -275,31 +274,31 @@ def generate_highlight_v2(article: dict) -> str:
     # 研究内容
     if "🦠 肿瘤免疫" in categories:
         if any(k in abstract.lower() for k in ["checkpoint", "PD-1", "PD-L1"]):
-            parts.append("揭示免疫检查点机制")
+            parts.append("关键词提示：可能涉及免疫检查点")
         elif "CAR-T" in abstract:
-            parts.append("开发细胞免疫治疗")
+            parts.append("关键词提示：可能涉及 CAR-T 治疗")
         else:
-            parts.append("解析免疫调控网络")
+            parts.append("关键词提示：可能涉及免疫调控")
     elif "🔬 单细胞测序" in categories:
-        parts.append("绘制单细胞图谱")
+        parts.append("关键词提示：可能涉及单细胞分析")
     elif "🧪 空间转录组" in categories:
-        parts.append("解析空间分子特征")
+        parts.append("关键词提示：可能涉及空间组学")
     elif "🧬 生物信息学" in categories:
         if "AI" in abstract or "deep learning" in abstract:
-            parts.append("开发AI预测模型")
+            parts.append("关键词提示：可能涉及 AI 模型")
         else:
-            parts.append("建立计算分析流程")
+            parts.append("关键词提示：可能涉及计算分析流程")
     elif "💊 临床进展" in categories:
-        parts.append("临床治疗新策略")
+        parts.append("关键词提示：可能涉及临床治疗")
     else:
         if "mutation" in abstract.lower():
-            parts.append("发现新驱动因素")
+            parts.append("关键词提示：可能涉及基因突变")
         elif "apoptosis" in abstract.lower():
-            parts.append("揭示细胞死亡机制")
+            parts.append("关键词提示：可能涉及细胞凋亡")
         else:
-            parts.append("肿瘤生物学新发现")
+            parts.append("关键词提示：可能涉及肿瘤生物学")
 
-    result = "，".join(parts) if parts else "主题关键词匹配，需阅读摘要核对"
+    result = "关键词匹配，需阅读摘要核对：" + "，".join(parts) if parts else "主题关键词匹配，需阅读摘要核对"
     return result[:45]
 
 
@@ -364,7 +363,7 @@ def select_diverse_articles(articles: List[Dict], max_count: int = 100) -> List[
 def generate_summary(articles: List[Dict]) -> str:
     """生成精选文章 summary"""
     if not articles:
-        return "昨日暂无符合选定期刊名单的文献更新。"
+        return "昨日出版日期条件下暂无符合选定期刊名单的文献。"
 
     # 统计各方向
     categories = {}
@@ -400,7 +399,7 @@ def generate_summary(articles: List[Dict]) -> str:
 def generate_daily_report(articles: List[Dict], date: str) -> str:
     """生成日报 - 按分类展示所有文献"""
     if not articles:
-        return f"📰 生物信息学日报 ({date})\n\n昨日暂无新文献。"
+        return f"📰 生物信息学日报 ({date})\n\n昨日出版日期条件下暂无新文献。"
 
     # 使用全部文献，不做优选
     all_articles = select_diverse_articles(articles, max_count=100)

@@ -9,7 +9,10 @@ import json
 import sys
 import urllib.request
 import urllib.parse
+import argparse
+import tempfile
 from datetime import datetime
+from pathlib import Path
 
 def search_topic(topic, count=5):
     """搜索特定主题的最新研究"""
@@ -67,8 +70,11 @@ def main():
     print(report_text)
 
     # 保存到文件
-    output_file = f"/tmp/bioinfo_daily_{datetime.now().strftime('%Y%m%d')}.txt"
-    with open(output_file, 'w', encoding='utf-8') as f:
+    output_root = Path.cwd() / "bioinfo-daily-output"
+    output_root.mkdir(parents=True, exist_ok=True)
+    output_dir = Path(tempfile.mkdtemp(prefix=f"{datetime.now().strftime('%Y%m%d')}-", dir=output_root))
+    output_file = output_dir / f"bioinfo_daily_{datetime.now().strftime('%Y%m%d')}.txt"
+    with output_file.open("x", encoding="utf-8") as f:
         f.write(report_text)
 
     print(f"\n📄 报告已保存: {output_file}")
@@ -76,9 +82,12 @@ def main():
     return report_text
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "--topic":
+    parser = argparse.ArgumentParser(description="Search bioinformatics topics through OpenClaw")
+    parser.add_argument("--topic", nargs="+", help="Search one topic instead of generating the daily report")
+    args = parser.parse_args()
+    if args.topic:
         # 搜索特定主题
-        topic = " ".join(sys.argv[2:]) if len(sys.argv) > 2 else "生物信息学"
+        topic = " ".join(args.topic)
         print(search_topic(topic))
     else:
         # 生成完整日报

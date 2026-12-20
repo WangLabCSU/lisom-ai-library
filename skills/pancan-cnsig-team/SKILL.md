@@ -21,8 +21,11 @@ Quantify, pan-cancer (TCGA), how the choice of ASCAT version × data platform �
 4. **L4 Prognosis** — OS/PFS association differences (per-cancer-type + pan-cancer,
    Cox + Kaplan–Meier, multivariable adjustment).
 5. **L5 Microenvironment** — association differences with multi-method immune
-   infiltration (TIMER/CIBERSORT/CIBERSORT-ABS/QUANTISEQ/MCPCOUNTER/XCELL/EPIC/TIDE
-   from TIMER3) and derived immune phenotypes.
+   infiltration (TIMER/CIBERSORT/CIBERSORT-ABS/QUANTISEQ/MCPCOUNTER/XCELL/EPIC
+   from TIMER3) and derived immune phenotypes. TIDE is a separate optional
+   immune-response analysis, not a TIMER3 output method; record its version,
+   inputs and license independently (Jiang et al., Nature Medicine 2018,
+   https://doi.org/10.1038/s41591-018-0136-1).
 
 Deliverable: a reproducible, auditable project with data, analysis, figures,
 tables, and a manuscript draft. Scientific quality and journal suitability
@@ -88,7 +91,10 @@ PI has appended a dated entry to `docs/AUDIT_LOG.md` + a git commit.
   non-negative with justified sums; any A2/A3 reference comparison uses immutable
   inputs, versions, seeds and predeclared tolerances.
 - **S4 Prognosis** — survival table (GDC + curated PFI), Cox/KM per context,
-  delta-hazard analysis. *Gate:* PH checks, FDR control, no batch leakage.
+  delta-hazard analysis. *Gate:* prespecified covariates, missing-data handling,
+  minimum events per cancer type, FDR scope and heterogeneity handling; report
+  proportional-hazards diagnostics and run prespecified time-dependent or
+  alternative-model sensitivity analyses for serious violations.
 - **S5 Microenvironment** — TIMER3 multi-method correlations per context,
   signature-vs-infiltration delta analysis. *Gate:* multiple-testing control and
   predeclared directional hypotheses; discordant or null results are retained and
@@ -120,7 +126,7 @@ for each stage S0..S7:
   2. assign suitable workers (compbio for code, cnsig-expert/immunologist for domain)
      in parallel where independent
   3. run stage on server / locally; verify gate
-  4. senior-expert adversarial review (full model) of stage outputs
+  4. senior-expert adversarial review using a suitably independent model or reviewer of stage outputs
   5. fix or accept; append AUDIT_LOG entry; commit; next stage
 ```
 

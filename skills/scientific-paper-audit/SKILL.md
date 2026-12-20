@@ -58,6 +58,9 @@ to an unapproved model service.
 Record the Chinese and English title, journal, year, DOI, article type, author
 role, PDF page count, and review date. State that the review covers the PDF and
 public resources, not participant-level raw data or laboratory notebooks.
+Do not assume a university, department, author role, or institutional purpose.
+The template defaults to neutral wording. Set `organization`, `department`,
+and `report_context` only when the user supplies them.
 
 ### 2. Extract the paper
 
@@ -68,8 +71,9 @@ python3 scripts/extract_paper.py PAPER.pdf --out work/paper_extract
 The output directory must not already contain `full_text.txt` or `extract.json`;
 the extractor never overwrites them. DOI and accession fields are regex
 candidates and require authoritative lookup. A PDF without selectable text
-produces diagnostics and exit status 2; use OCR and inspect the original pages
-before drawing any conclusion.
+on any page produces diagnostics and exit status 2; check `pages_without_text`,
+use OCR for those pages, and inspect the original pages before drawing any
+conclusion.
 
 Read the complete methods, results, figure legends, data/code availability,
 ethics, funding, and conflicts. Record PDF page numbers for the evidence table.
@@ -97,10 +101,11 @@ the paper and its data availability statement. Put them in a table with:
 | `label` | accession, DOI, repository path, or short URL |
 | `url` | exact public URL, if one is stated |
 | `access` | 公开 / 受控访问 / 合理请求 / 论文内 / 不适用 |
-| `status` | 已定位 / 受控合规 / 合理请求 / 不适用 |
+| `status` | 已定位 / 受控访问（论文声明） / 合理请求 / 不适用 |
 
 Use `已定位` when the paper or repository record provides an unambiguous source.
-Use `受控合规` for UK Biobank, dbGaP, EGA, or equivalent approved access. Use
+Use `受控访问（论文声明）` when UK Biobank, dbGaP, EGA, or an equivalent
+controlled route is stated; this is not a compliance finding. Use
 `合理请求` only when the paper explicitly says data are available on reasonable
 request. Use `不适用` for reviews, perspectives, and other articles without
 original data.
@@ -180,7 +185,7 @@ the top-level `evidence` array.
 - no signature or commitment page;
 - controlled access and reasonable-request data are described as legitimate
   routes, not as missing data;
-- all 18-paper portfolios have a summary index with the same conclusion counts;
+- multi-paper portfolios have a summary index with the same conclusion counts;
 - the PDF has selectable Chinese text and no clipped tables.
 
 ## Resources

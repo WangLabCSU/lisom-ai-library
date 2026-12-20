@@ -51,6 +51,33 @@ class RegistryTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse((target / "zhuge-perspective").exists())
 
+    def test_verify_handles_pep508_and_separates_strict_dependency_failures(self):
+        import contextlib
+        import io
+        import lisom_ai_library.cli as cli
+
+        module = {
+            "name": "demo", "kind": "skill", "version": "0.1.0", "maturity": "experimental",
+            "description": "Demo", "permissions": [], "entrypoints": ["SKILL.md"],
+            "python_dependencies": ["requests>=2.31"], "external_requirements": ["R"],
+        }
+        for strict in (False, True):
+            with self.subTest(strict=strict), patch.object(cli, "find_root", return_value=ROOT), patch.object(
+                cli, "load_modules", return_value=[module]
+            ), patch.object(cli, "validate_module", return_value=[]), patch.object(
+                cli.metadata, "version", side_effect=cli.metadata.PackageNotFoundError
+            ), patch.object(cli.shutil, "which", return_value=None), contextlib.redirect_stdout(io.StringIO()) as output:
+                code = cli.command_verify(type("Args", (), {"module": None, "strict_dependencies": strict})())
+            payload = json.loads(output.getvalue())
+            self.assertEqual(code, 1 if strict else 0)
+            self.assertEqual(payload["strict_dependencies"], strict)
+            if strict:
+                self.assertTrue(any("requests>=2.31" in error for error in payload["errors"]))
+                self.assertTrue(any("external requirement missing" in error for error in payload["errors"]))
+            else:
+                self.assertEqual(payload["errors"], [])
+                self.assertTrue(any("requests>=2.31" in warning for warning in payload["warnings"]))
+
     def test_verify_rejects_syntax_error_in_entrypoint(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -81,6 +108,20 @@ class RegistryTests(unittest.TestCase):
             try:
                 from lisom_ai_library.registry import find_root
                 self.assertEqual(find_root().resolve(), root.resolve())
+            finally:
+                if previous is None:
+                    __import__("os").environ.pop("LISOM_AI_LIBRARY_ROOT", None)
+                else:
+                    __import__("os").environ["LISOM_AI_LIBRARY_ROOT"] = previous
+
+    def test_invalid_configured_root_does_not_silently_fall_back(self):
+        with tempfile.TemporaryDirectory() as directory:
+            previous = __import__("os").environ.get("LISOM_AI_LIBRARY_ROOT")
+            __import__("os").environ["LISOM_AI_LIBRARY_ROOT"] = directory
+            try:
+                from lisom_ai_library.registry import find_root
+                with self.assertRaisesRegex(FileNotFoundError, "not a complete library checkout"):
+                    find_root()
             finally:
                 if previous is None:
                     __import__("os").environ.pop("LISOM_AI_LIBRARY_ROOT", None)
@@ -315,6 +356,10 @@ class RegistryTests(unittest.TestCase):
                 ("upstream_commit", "a" * 40, "match upstream_commit"),
                 ("description", "", "non-empty text"),
                 ("license_url", "file:///tmp/LICENSE", "GitHub URL"),
+                ("upstream_commit", 123, "full Git SHA"),
+                ("tasks", "reading", "must be an array"),
+                ("collection", [], "must be text"),
+                ("reviewed_at", 123, "must be text"),
             ):
                 with self.subTest(field=field, value=value):
                     catalog.write_text(json.dumps([{**valid, field: value}]))
@@ -355,7 +400,7 @@ class RegistryTests(unittest.TestCase):
             skill = root / "skills" / "demo"
             skill.mkdir(parents=True)
             (skill / "SKILL.md").write_text("Demo")
-            for name in (".env", ".env.local", "secret.pem", "private.key", ".DS_Store", ".env.example"):
+            for name in (".env", ".env.local", "secret.pem", "private.key", ".DS_Store", ".env.example", "id_rsa", "credentials.json", "token.txt", "secret.env"):
                 (skill / name).write_text(name)
             (skill / "__pycache__").mkdir()
             (skill / "__pycache__" / "demo.pyc").write_text("cache")
@@ -372,7 +417,7 @@ class RegistryTests(unittest.TestCase):
                 code = cli.command_install(type("Args", (), {"module": "demo", "all": False, "target": target})())
             self.assertEqual(code, 0)
             self.assertTrue((target / "demo" / ".env.example").is_file())
-            for name in (".env", ".env.local", "secret.pem", "private.key", ".DS_Store", "__pycache__", "linked-secret"):
+            for name in (".env", ".env.local", "secret.pem", "private.key", ".DS_Store", "__pycache__", "linked-secret", "id_rsa", "credentials.json", "token.txt", "secret.env"):
                 self.assertFalse((target / "demo" / name).exists())
 
     def test_malformed_module_manifests_raise_value_error(self):
@@ -393,23 +438,109 @@ class RegistryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             target = (Path(directory) / "installed").resolve()
             modules = [module for module in load_modules(ROOT) if module["name"] == "evidence-level-ranker"]
-            real_mkdir = Path.mkdir
+            real_copytree = __import__("shutil").copytree
             destination = target / "evidence-level-ranker"
 
-            def create_after_preflight(path, *args, **kwargs):
-                if path == destination:
-                    if not path.exists():
-                        real_mkdir(path, *args, **kwargs)
-                        (path / "preexisting.txt").write_text("do not delete")
-                    return real_mkdir(path, *args, **kwargs)
-                return real_mkdir(path, *args, **kwargs)
+            def create_after_preflight(source, path, *args, **kwargs):
+                if Path(path).name == "payload":
+                    destination.mkdir()
+                    (destination / "preexisting.txt").write_text("do not delete")
+                return real_copytree(source, path, *args, **kwargs)
 
-            with patch.object(Path, "mkdir", create_after_preflight), patch("lisom_ai_library.cli.find_root", return_value=ROOT), patch(
+            with patch("lisom_ai_library.cli.shutil.copytree", side_effect=create_after_preflight), patch("lisom_ai_library.cli.find_root", return_value=ROOT), patch(
                 "lisom_ai_library.cli.load_modules", return_value=modules
             ):
                 code = cli.command_install(type("Args", (), {"module": "evidence-level-ranker", "all": False, "target": target})())
             self.assertEqual(code, 1)
             self.assertEqual((destination / "preexisting.txt").read_text(), "do not delete")
+
+    def test_install_race_does_not_write_through_replacement_symlink(self):
+        import os
+        import shutil
+        import lisom_ai_library.cli as cli
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            outside = root / "outside"
+            outside.mkdir()
+            (outside / "keep.txt").write_text("keep")
+            target = root / "installed"
+            destination = target / "evidence-level-ranker"
+            real_copytree = shutil.copytree
+
+            def replace_with_symlink(source, path, *args, **kwargs):
+                if Path(path).name == "payload":
+                    destination.symlink_to(outside, target_is_directory=True)
+                return real_copytree(source, path, *args, **kwargs)
+
+            modules = [module for module in load_modules(ROOT) if module["name"] == "evidence-level-ranker"]
+            with patch("lisom_ai_library.cli.shutil.copytree", side_effect=replace_with_symlink), patch(
+                "lisom_ai_library.cli.find_root", return_value=ROOT
+            ), patch("lisom_ai_library.cli.load_modules", return_value=modules):
+                code = cli.command_install(type("Args", (), {"module": "evidence-level-ranker", "all": False, "target": target})())
+            self.assertEqual(code, 1)
+            self.assertEqual(sorted(path.name for path in outside.iterdir()), ["keep.txt"])
+            self.assertTrue(destination.is_symlink())
+
+    def test_rollback_does_not_delete_replacement_symlink_or_directory(self):
+        import shutil
+        import lisom_ai_library.cli as cli
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            outside = root / "outside"
+            outside.mkdir()
+            (outside / "keep.txt").write_text("keep")
+            target = root / "installed"
+            destination = target / "first"
+            original = next(module for module in load_modules(ROOT) if module["name"] == "evidence-level-ranker")
+            modules = [
+                {**original, "name": "first"},
+                {**original, "name": "second"},
+            ]
+            real_copytree = shutil.copytree
+            real_publish = cli.publish_directory
+            copied = []
+
+            def copy_then_replace(source, path, *args, **kwargs):
+                if Path(path).name == "payload":
+                    copied.append(Path(path).name)
+                    if len(copied) == 2:
+                        raise OSError("simulated second copy failure")
+                return real_copytree(source, path, *args, **kwargs)
+
+            def publish_then_replace(staging, target):
+                real_publish(staging, target)
+                shutil.rmtree(target)
+                target.symlink_to(outside, target_is_directory=True)
+
+            with patch("lisom_ai_library.cli.shutil.copytree", side_effect=copy_then_replace), patch(
+                "lisom_ai_library.cli.publish_directory", side_effect=publish_then_replace
+            ), patch("lisom_ai_library.cli.find_root", return_value=ROOT), patch(
+                "lisom_ai_library.cli.load_modules", return_value=modules
+            ):
+                code = cli.command_install(type("Args", (), {"module": None, "all": True, "target": target})())
+            self.assertEqual(code, 1)
+            self.assertEqual((outside / "keep.txt").read_text(), "keep")
+            self.assertTrue(destination.is_symlink())
+
+            target = root / "installed-directory"
+            destination = target / "first"
+            copied.clear()
+
+            def replace_with_directory(staging, target):
+                real_publish(staging, target)
+                shutil.rmtree(target)
+                real_copytree(outside, target)
+
+            with patch("lisom_ai_library.cli.shutil.copytree", side_effect=copy_then_replace), patch(
+                "lisom_ai_library.cli.publish_directory", side_effect=replace_with_directory
+            ), patch("lisom_ai_library.cli.find_root", return_value=ROOT), patch(
+                "lisom_ai_library.cli.load_modules", return_value=modules
+            ):
+                code = cli.command_install(type("Args", (), {"module": None, "all": True, "target": target})())
+            self.assertEqual(code, 1)
+            self.assertEqual((destination / "keep.txt").read_text(), "keep")
 
     def test_install_parent_file_errors_are_clean(self):
         import contextlib

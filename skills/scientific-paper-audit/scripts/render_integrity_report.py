@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from html import escape
 from pathlib import Path
 
 import fitz
@@ -66,6 +67,9 @@ def validate_report(report: dict) -> None:
         for key in ("name", "label", "url", "access", "status"):
             if not isinstance(resource.get(key), str):
                 raise ValueError(f"report.integrity.resources[{index}].{key} must be text")
+    for key in ("organization", "department", "report_context"):
+        if key in report and (not isinstance(report[key], str) or (key != "department" and not report[key].strip())):
+            raise ValueError(f"report.{key} must be non-empty text when provided")
 
 
 def find_chrome() -> str:
@@ -103,6 +107,9 @@ def main() -> None:
     report.setdefault("review_date", "")
     report.setdefault("report_id", "")
     report.setdefault("boundary", "仅审查所提供的 PDF 正文与可见补充材料。")
+    report.setdefault("organization", "科研诚信与数据真实性自查")
+    report.setdefault("department", "")
+    report.setdefault("report_context", "本报告为基于指定材料的科研诚信与数据真实性自查，由 AI 辅助生成，供作者或指定机构自查使用。")
 
     args.out = args.out.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -113,7 +120,9 @@ def main() -> None:
         raise ValueError(f"refusing to overwrite existing report: {html_path} or {pdf_path}; use --force explicitly")
 
     css = (SKILL_ROOT / "assets" / "integrity_report.css").read_text(encoding="utf-8")
-    css = css.replace("{{ report_id }}", report["report_id"])
+    css = css.replace("{{ report_id }}", escape(report["report_id"], quote=True))
+    header = " · ".join(filter(None, (report["organization"], report["department"])))
+    css = css.replace("{{ report_header }}", escape(header, quote=True))
 
     env = Environment(
         loader=FileSystemLoader(str(SKILL_ROOT / "assets")),

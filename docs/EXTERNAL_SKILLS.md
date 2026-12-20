@@ -21,7 +21,7 @@ PYTHONPATH=src python3 -m lisom_ai_library list --source all --kind skill --quer
 PYTHONPATH=src python3 -m lisom_ai_library list --source all --kind skill --query 测试
 ```
 
-每条结果包含 `类型 名称 上游仓库:原始路径`。找到候选后，用稳定的目录 key 查看详情：
+每条结果包含 `类型 名称 上游仓库:原始路径`，外部条目还会显示稳定的目录 `key`。复制该 key 查看详情：
 
 ```bash
 PYTHONPATH=src python3 -m lisom_ai_library show --source all --key kdense-literature-review

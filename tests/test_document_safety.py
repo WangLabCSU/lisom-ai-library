@@ -94,6 +94,24 @@ class ExtractPaperTests(unittest.TestCase):
             extracted = json.loads((output / "extract.json").read_text())
             self.assertTrue(any("image-only" in warning for warning in extracted["extraction_warnings"]))
 
+    def test_partial_scan_fails_and_lists_pages_without_text(self):
+        try:
+            import fitz
+        except ImportError:
+            self.skipTest("PyMuPDF is optional")
+        with tempfile.TemporaryDirectory() as directory:
+            pdf = Path(directory) / "partial.pdf"
+            with fitz.open() as document:
+                document.new_page().insert_text((72, 72), "Selectable text")
+                document.new_page()
+                document.save(pdf)
+            output = Path(directory) / "output"
+            result = self.run_extractor(pdf, output)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("[2]", result.stderr)
+            extracted = json.loads((output / "extract.json").read_text())
+            self.assertEqual(extracted["pages_without_text"], [2])
+
 
 class RendererTests(unittest.TestCase):
     def valid_report(self):

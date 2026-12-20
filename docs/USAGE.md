@@ -193,6 +193,8 @@ lisom-ai install-mcp --module lisom-catalog --target ../lisom-ai-mcp.local.toml
 
 生成的 TOML 文件是**脱敏配置片段**，不是已经注册到客户端的完整配置。示例把它写到仓库外，降低误提交风险。请按客户端文档把它合并到本地 MCP 配置中；不要提交包含真实端点或令牌的文件。
 
+片段中的 `${NAME}` 需要客户端支持环境变量展开。若客户端不展开，请按本地配置规范手动替换为实际路径或受控引用；不要把真实令牌提交到仓库。示例中的 filesystem 包与目录一样固定为 `2.4.3`。
+
 `install-mcp` 只创建新文件，拒绝覆盖已有文件，不读取或修改现有客户端配置。若目标已存在，请选择新的文件名。
 
 ### 4.3 验证服务
@@ -215,7 +217,7 @@ lisom-ai install-mcp --module lisom-catalog --target ../lisom-ai-mcp.local.toml
 | `stable` | 有重复使用、测试和维护记录 | 可以按文档使用，仍需遵守安全边界 |
 | `configuration-only` | 仅登记外部宿主服务 | 不代表源码由本库维护 |
 
-`filesystem`、`network`、`process`、`browser-process`、`ssh`、`compute`、`subagents` 等权限是边界提示，不是自动授权。访问集群、读取会话记录、启动浏览器或发送数据前，必须获得相应批准。
+`filesystem`、`network`、`process`、`browser-process`、`session-transcript-read`、`desktop`、`ssh`、`compute`、`subagents` 等权限是边界提示，不是自动授权。访问集群、读取会话记录、启动浏览器或发送数据前，必须获得相应批准。
 
 `lisom-ai install` 会排除模块目录中的 `.env`、`.env.*`（保留 `.env.example`）、私钥文件、Python 缓存和 `.DS_Store`。如果需要凭据，请在安装后通过环境变量或目标环境的受控配置提供，不要把秘密放进模块目录。
 

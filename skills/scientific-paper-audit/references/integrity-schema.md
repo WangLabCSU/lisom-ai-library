@@ -22,6 +22,9 @@ environment. Passing `--force` permits replacement of the selected report files.
 | `role_basis` | string | Evidence for the role |
 | `pages` | integer | PDF page count |
 | `boundary` | string | One-sentence material boundary |
+| `organization` | string | Optional report owner or neutral default; no institution is assumed |
+| `department` | string | Optional department; empty by default |
+| `report_context` | string | Optional purpose and audience; no author role or college requirement is assumed |
 | `evidence` | array | Evidence appendix rows |
 | `integrity` | object | Formal integrity content |
 
@@ -75,8 +78,8 @@ Do not use `建议补充`, `需补充材料`, scores, or letter grades.
 
 - `已定位` / `pass`: DOI, accession, repository, platform, or supplement is
   explicitly identified.
-- `受控合规` / `controlled`: approved access route such as UK Biobank, dbGaP, or
-  EGA.
+- `受控访问（论文声明）` / `controlled`: the paper states an approved access
+  route such as UK Biobank, dbGaP, or EGA; this is not a compliance finding.
 - `合理请求` / `controlled`: the paper explicitly states reasonable-request
   access.
 - `不适用` / `na`: review, perspective, or other article without original data.

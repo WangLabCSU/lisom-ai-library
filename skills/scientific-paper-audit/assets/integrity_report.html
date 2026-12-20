@@ -9,7 +9,7 @@
 
 <section class="page cover">
   <div>
-    <div class="university">中南大学 · 生命科学学院</div>
+    <div class="university">{{ r.organization }}{% if r.department %} · {{ r.department }}{% endif %}</div>
     <div class="rule"></div>
     <div class="doc-type">科研诚信与数据真实性自查报告</div>
     <h1>{{ r.title_cn or r.title_en }}</h1>
@@ -20,19 +20,20 @@
       <tr><td class="k">DOI</td><td class="v">{{ r.doi or "—" }}</td></tr>
       <tr><td class="k">文章类型</td><td class="v">{{ r.article_type or "—" }}</td></tr>
       <tr><td class="k">作者角色</td><td class="v">{{ r.author_role or "待作者确认" }}</td></tr>
+      {% if r.department %}<tr><td class="k">所属机构 / 部门</td><td class="v">{{ r.organization }} · {{ r.department }}</td></tr>{% endif %}
       <tr><td class="k">报告编号</td><td class="v">{{ r.report_id }}</td></tr>
       <tr><td class="k">自查日期</td><td class="v">{{ r.review_date }}</td></tr>
     </table>
 
     <div class="notice">
-      <b>报告性质：</b>本报告为论文作者主动开展的科研诚信与数据真实性自查，由 AI 辅助生成，供学院科研诚信自查使用。
+      <b>报告性质：</b>{{ r.report_context }}
       审查材料限于论文 PDF 正文、图表与可见补充说明；未获取个体级原始数据、原始图像或实验记录，未重新运行作者代码。
       报告不构成学术不端认定，不替代学院或学校的正式调查。
     </div>
   </div>
 
   <div class="bottom">
-    <span>中南大学生命科学学院 · 科研诚信自查</span>
+    <span>{{ r.organization }}{% if r.department %} · {{ r.department }}{% endif %} · 科研诚信自查</span>
     <span>{{ r.report_id }}</span>
   </div>
 </section>
@@ -51,7 +52,7 @@
   </table>
 
   <h3>（一）自查目的</h3>
-  <p>根据学院科研诚信自查要求，对本人作为（共同）第一/通讯作者发表的论文进行公开材料复核，重点核对数据来源与样本量、样本流与变量、统计方法与结果、图表与正文数字、数据与代码可定位性，以及图像重复、样本重叠、数字矛盾等需要说明的异常。</p>
+  <p>根据本次自查的用途与范围，对指定论文的公开材料进行复核，重点核对数据来源与样本量、样本流与变量、统计方法与结果、图表与正文数字、数据与代码可定位性，以及图像重复、样本重叠、数字矛盾等需要说明的异常。</p>
 
   <h3>（二）自查范围</h3>
   <p>本次自查为<strong>公开材料层面的形式审查</strong>，覆盖 PDF 全文、图注与表格、方法与结果、数据/代码声明、伦理与资助声明。原始个体数据、原始图像与胶图、实验记录、代码运行日志及期刊审稿记录未获取，相关限制见“五、限制说明”。</p>
@@ -164,6 +165,17 @@
     <li><b>访问范围：</b>受控数据遵循源 repository 的数据使用协议；公开入口与申请路径已在第三节列明。</li>
     <li><b>结论范围：</b>本报告由 AI 辅助生成，不构成学术不端认定或对研究价值的最终评价。</li>
   </ol>
+
+  <h3>（三）无法核实事项</h3>
+  {% if r.integrity.unverifiable %}
+  <ul>
+    {% for item in r.integrity.unverifiable %}
+    <li>{{ item }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>未列出额外的无法核实事项；这不改变上述材料与范围限制。</p>
+  {% endif %}
 </section>
 
 <section class="page page-break">
@@ -187,7 +199,7 @@
   </table>
 
   <h3>报告使用说明</h3>
-  <p>本报告可作为学院科研诚信自查的形式审查材料，用于说明作者已对论文公开材料、数据来源与资源入口进行了系统核对。若学院需要形成正式调查结论，可结合原始数据、原始图像、实验记录、代码运行日志与相关人员的说明进行独立核查。</p>
+  <p>本报告可作为科研诚信自查的形式审查材料，用于说明已对论文公开材料、数据来源与资源入口进行了系统核对。若相关机构需要形成正式调查结论，可结合原始数据、原始图像、实验记录、代码运行日志与相关人员的说明进行独立核查。</p>
 
   <div class="footer-note">
     报告编号：{{ r.report_id }}　|　生成日期：{{ r.review_date }}　|　报告类型：科研诚信与数据真实性自查（AI 辅助）<br>
