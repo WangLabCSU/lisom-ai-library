@@ -127,16 +127,25 @@ def main() -> None:
         )
     )
 
+    pages_without_text = [page["page"] for page in page_map if page["chars"] == 0]
+    warnings = ["DOI and accession values are regex candidates, not verified identifiers."]
+    if pages_without_text:
+        if len(pages_without_text) == page_count:
+            warnings.append(
+                "No selectable text was found. The PDF may be scanned or image-only; OCR and human review are required."
+            )
+        else:
+            warnings.append(
+                f"Pages without selectable text: {pages_without_text}. OCR and human review are required before audit conclusions."
+            )
+
     result = {
         "source_pdf": str(source),
         "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
         "metadata": metadata,
         "page_count": page_count,
-        "extraction_warnings": [
-            "DOI and accession values are regex candidates, not verified identifiers."
-        ] + ([
-            "No selectable text was found. The PDF may be scanned or image-only; OCR and human review are required."
-        ] if not any(text.strip() for text in pages) else []),
+        "pages_without_text": pages_without_text,
+        "extraction_warnings": warnings,
         "doi_candidates": doi_candidates[:12],
         "accession_candidates": accession_candidates[:80],
         "section_hits": section_hits,
@@ -161,7 +170,7 @@ def main() -> None:
     )
     for warning in result["extraction_warnings"]:
         print(f"WARNING: {warning}", file=sys.stderr)
-    if not any(page.strip() for page in pages):
+    if pages_without_text:
         raise SystemExit(2)
 
 

@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import argparse
-import importlib.util
+import ctypes
 import json
+import os
+import re
 import shutil
 import sys
+import tempfile
 import tomllib
+from importlib import metadata
 from pathlib import Path
 
 from . import __version__
@@ -34,14 +38,46 @@ def nonnegative_integer(value: str) -> int:
 
 def ignore_install_artifacts(directory: str, names: list[str]) -> set[str]:
     ignored = {"__pycache__", ".DS_Store"}
+    credential_names = {
+        "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "credentials", "credentials.json",
+        "token", "token.txt", "secrets.json", ".netrc", ".npmrc", ".pypirc",
+    }
+    credential_suffixes = (".pem", ".key", ".p12", ".pfx", ".env", ".keystore", ".jks")
     for name in names:
         if (Path(directory) / name).is_symlink():
             ignored.add(name)
-        elif name in {".env", ".env.local", ".env.production"} or name.endswith((".pem", ".key")):
+        elif name in credential_names or name.casefold() in credential_names or name.casefold().endswith(credential_suffixes):
             ignored.add(name)
         elif name.startswith(".env.") and name != ".env.example":
             ignored.add(name)
     return ignored
+
+
+def publish_directory(staging: Path, destination: Path) -> None:
+    if os.name == "nt":
+        os.rename(staging, destination)
+        return
+    library = ctypes.CDLL(None, use_errno=True)
+    source = os.fsencode(staging)
+    target = os.fsencode(destination)
+    if sys.platform == "darwin":
+        rename = library.renameatx_np
+        rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+        rename.restype = ctypes.c_int
+        result = rename(-2, source, -2, target, 0x00000004)
+    elif sys.platform.startswith("linux"):
+        try:
+            rename = library.renameat2
+        except AttributeError as error:
+            raise OSError("Atomic no-overwrite directory publication requires renameat2 support") from error
+        rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+        rename.restype = ctypes.c_int
+        result = rename(-2, source, -2, target, 0x00000001)
+    else:
+        raise OSError("Atomic no-overwrite directory publication is not supported on this platform")
+    if result != 0:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), str(destination))
 
 
 def command_list(args: argparse.Namespace) -> int:
@@ -75,6 +111,8 @@ def command_list(args: argparse.Namespace) -> int:
     for module in page:
         location = module.get("repository") or "lisom-ai-library"
         print(f"{module['kind']:9} {module['name']:34} {location}:{module.get('path', '')}")
+        if module.get("key"):
+            print(f"           key: {module['key']}")
     print(f"Showing {len(page)} of {total} matches (offset {offset}).")
     return 0
 
@@ -90,6 +128,7 @@ def command_verify(args: argparse.Namespace) -> int:
             print(json.dumps({"ok": False, "modules": 0, "errors": errors}, ensure_ascii=False, indent=2))
             return 1
     errors = []
+    warnings = []
     checked_parents = set()
     checked_modules = set()
     for module in modules:
@@ -98,7 +137,9 @@ def command_verify(args: argparse.Namespace) -> int:
             continue
         checked_modules.add(module_key)
         errors.extend(validate_module(module, root))
-        check_module_dependencies(module, errors)
+        dependency_errors = []
+        check_module_dependencies(module, dependency_errors, warnings)
+        (errors if args.strict_dependencies else warnings).extend(dependency_errors)
         if module["kind"] == "skill":
             if module["name"] not in checked_parents:
                 checked_parents.add(module["name"])
@@ -106,25 +147,45 @@ def command_verify(args: argparse.Namespace) -> int:
             if module["parent"] in checked_parents:
                 continue
             parent = next(item for item in load_modules(root) if item["kind"] == "skill" and item["name"] == module["parent"])
-            check_module_dependencies(parent, errors)
+            dependency_errors = []
+            check_module_dependencies(parent, dependency_errors, warnings)
+            (errors if args.strict_dependencies else warnings).extend(dependency_errors)
             checked_parents.add(module["parent"])
-    print(json.dumps({"ok": not errors, "modules": len(modules), "errors": list(dict.fromkeys(errors))}, ensure_ascii=False, indent=2))
+    print(json.dumps({"ok": not errors, "strict_dependencies": args.strict_dependencies, "modules": len(modules), "errors": list(dict.fromkeys(errors)), "warnings": list(dict.fromkeys(warnings))}, ensure_ascii=False, indent=2))
     return 1 if errors else 0
 
 
-def check_module_dependencies(module: dict, errors: list[str]) -> None:
+def check_module_dependencies(module: dict, errors: list[str], warnings: list[str]) -> None:
+    dependency_errors = []
     for dependency in module.get("python_dependencies", []):
-        distribution = {"PyMuPDF": "fitz", "Jinja2": "jinja2"}.get(dependency, dependency)
-        if importlib.util.find_spec(distribution) is None:
-            errors.append(f"{module['name']}: optional dependency missing: {dependency}")
+        match = re.match(r"\s*([A-Za-z0-9_.-]+)", dependency)
+        distribution = match.group(1) if match else dependency
+        try:
+            metadata.version(distribution)
+        except metadata.PackageNotFoundError:
+            dependency_errors.append(f"{module['name']}: Python dependency missing or unavailable: {dependency}")
+        except ValueError as error:
+            dependency_errors.append(f"{module['name']}: invalid Python dependency {dependency!r}: {error}")
+    commands = {
+        "Chrome/Chromium": ("google-chrome", "chromium", "chromium-browser"),
+        "R": ("R",),
+        "SigProfilerAssignment": ("SigProfilerAssignment", "sigprofilerassignment"),
+        "SSH": ("ssh",),
+        "python3": ("python3",),
+    }
     for requirement in module.get("external_requirements", []):
-        if requirement == "Chrome/Chromium" and not (
-            shutil.which("google-chrome")
-            or shutil.which("chromium")
-            or Path("/Applications/Google Chrome.app").exists()
-            or Path("/Applications/Chromium.app").exists()
+        candidates = next((values for prefix, values in commands.items() if requirement.startswith(prefix)), ())
+        if requirement.startswith("Chrome/Chromium") and (
+            Path("/Applications/Google Chrome.app").exists() or Path("/Applications/Chromium.app").exists()
         ):
-            errors.append(f"{module['name']}: external requirement missing: {requirement}")
+            continue
+        if candidates and not any(shutil.which(command) for command in candidates):
+            dependency_errors.append(f"{module['name']}: external requirement missing: {requirement}")
+        elif not candidates:
+            warnings.append(f"{module['name']}: external requirement requires manual confirmation: {requirement}")
+    if module["kind"] == "mcp" and module.get("command") and not shutil.which(module["command"]):
+        dependency_errors.append(f"{module['name']}: MCP command missing: {module['command']}")
+    errors.extend(dependency_errors)
 
 
 def command_show(args: argparse.Namespace) -> int:
@@ -153,6 +214,10 @@ def command_show(args: argparse.Namespace) -> int:
     module = candidates[0]
     if module is None:
         print(f"Unknown module: {args.module}", file=sys.stderr)
+        return 1
+    errors = [] if module.get("source_kind") == "catalog" else validate_module(module, root)
+    if errors:
+        print("; ".join(errors), file=sys.stderr)
         return 1
     if args.json:
         print(json.dumps(module, ensure_ascii=False, indent=2))
@@ -211,6 +276,7 @@ def render_mcp_config(module: dict) -> str:
     lines = [
         "# Merge this fragment manually into the target client's MCP configuration.",
         "# Keep credentials in environment variables; never commit resolved values.",
+        "# ${NAME} placeholders require client-side expansion; otherwise resolve them locally.",
         f"[mcp_servers.{module['name']}]",
     ]
     if module["transport"] == "stdio":
@@ -301,39 +367,64 @@ def command_install(args: argparse.Namespace) -> int:
         seen.add(destination)
         installations.append((module, destination))
     installed = []
+    installed_identities = {}
     for module, destination in installations:
-        created_destination = False
+        staging_parent = None
+        staging = None
         try:
             destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.mkdir()
-            created_destination = True
+            staging_parent = Path(tempfile.mkdtemp(prefix=".lisom-install-", dir=destination.parent))
+            staging = staging_parent / "payload"
             shutil.copytree(
                 root / module["path"],
-                destination,
-                dirs_exist_ok=True,
+                staging,
                 ignore=ignore_install_artifacts,
             )
+            if destination.exists() or destination.is_symlink():
+                raise FileExistsError(str(destination))
+            staging_fd = os.open(staging, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+            staging_identity = os.fstat(staging_fd)
+            publish_directory(staging, destination)
+            published_identity = destination.lstat()
+            if (staging_identity.st_dev, staging_identity.st_ino) != (published_identity.st_dev, published_identity.st_ino):
+                os.close(staging_fd)
+                raise OSError(f"Published directory identity changed unexpectedly: {destination}")
         except FileExistsError:
             print(f"Refusing to overwrite: {destination}", file=sys.stderr)
-            if created_destination:
-                shutil.rmtree(destination, ignore_errors=True)
-            for partial in installed:
-                shutil.rmtree(partial, ignore_errors=True)
+            rollback_installations(installed, installed_identities)
             return 1
-        except OSError:
-            if created_destination:
-                shutil.rmtree(destination, ignore_errors=True)
-            for partial in installed:
-                shutil.rmtree(partial, ignore_errors=True)
+        except (OSError, shutil.Error):
+            rollback_installations(installed, installed_identities)
             print("Installation failed; created module directories were rolled back", file=sys.stderr)
             return 1
+        finally:
+            if staging_parent is not None:
+                shutil.rmtree(staging_parent, ignore_errors=True)
         installed.append(destination)
+        installed_identities[destination] = staging_fd
         print(f"Installed {module['name']} {module['version']} -> {destination}")
         if module["kind"] == "component":
             print(f"Component entrypoints: {', '.join(module['entrypoints'])}")
         if module["kind"] == "workflow":
             print("Workflow copied for review; it was not executed.")
+    for descriptor in installed_identities.values():
+        os.close(descriptor)
     return 0
+
+
+def rollback_installations(installed: list[Path], identities: dict) -> None:
+    for partial in installed:
+        try:
+            current = partial.lstat()
+            original = os.fstat(identities[partial])
+            if (current.st_dev, current.st_ino) != (original.st_dev, original.st_ino):
+                continue
+            if partial.is_dir() and not partial.is_symlink():
+                shutil.rmtree(partial)
+        except OSError:
+            continue
+    for descriptor in identities.values():
+        os.close(descriptor)
 
 
 def command_doctor(args: argparse.Namespace) -> int:
@@ -366,6 +457,7 @@ def build_parser() -> argparse.ArgumentParser:
     list_cmd.set_defaults(func=command_list)
     verify_cmd = commands.add_parser("verify", help="Verify manifests and dependencies")
     verify_cmd.add_argument("--module")
+    verify_cmd.add_argument("--strict-dependencies", action="store_true", help="Fail when declared external dependencies are missing")
     verify_cmd.set_defaults(func=command_verify)
     show_cmd = commands.add_parser("show", help="Show one module or component and its reuse boundary")
     show_cmd.add_argument("module", nargs="?")

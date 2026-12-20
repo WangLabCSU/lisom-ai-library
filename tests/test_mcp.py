@@ -50,6 +50,12 @@ class MCPTests(unittest.TestCase):
             self.assertNotIn(forbidden, text)
         tomllib.loads((ROOT / "mcp" / "config.example.toml").read_text())
 
+    def test_filesystem_example_matches_pinned_catalog_package(self):
+        example = tomllib.loads((ROOT / "mcp" / "config.example.toml").read_text())
+        catalog = json.loads((ROOT / "mcp" / "catalog.json").read_text())
+        package = next(server for server in catalog["servers"] if server["name"] == "filesystem")
+        self.assertEqual(example["mcp_servers"]["filesystem"]["args"], package["args"])
+
     def test_managed_templates_render_toml_and_preserve_placeholders(self):
         modules = {module["name"]: module for module in load_modules(ROOT) if module["kind"] == "mcp"}
         filesystem = render_mcp_config(modules["filesystem"])

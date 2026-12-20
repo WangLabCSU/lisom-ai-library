@@ -72,12 +72,36 @@ class PublicReleaseTests(unittest.TestCase):
         rendered = environment.get_template("integrity_report.html").render(r=report, css="")
         self.assertIn("发现可定位矛盾", rendered)
         self.assertIn("第 3 页样本量与表 1 不一致", rendered)
+        self.assertIn("无法核实事项", rendered)
+        self.assertNotIn("中南大学", rendered)
         for invented_conclusion in (
             "未发现数据来源、样本计数",
             "未发现虚构数据集",
             "所列数据来源、样本计数、统计结果和公开资源入口可相互对应",
         ):
             self.assertNotIn(invented_conclusion, rendered)
+
+    def test_integrity_report_renders_user_context_and_unverifiable_items(self):
+        try:
+            import jinja2
+        except ImportError:
+            self.skipTest("jinja2 is an optional document dependency")
+        assets = ROOT / "skills" / "scientific-paper-audit" / "assets"
+        environment = jinja2.Environment(
+            loader=jinja2.FileSystemLoader(assets),
+            autoescape=jinja2.select_autoescape(["html", "xml"]),
+        )
+        report = {
+            "title_cn": "测试", "title_en": "Test", "organization": "示例研究院",
+            "department": "数据科学部", "report_context": "内部复核",
+            "integrity": {"checks": [], "resources": [], "unverifiable": ["原始图像"]},
+        }
+        rendered = environment.get_template("integrity_report.html").render(r=report, css="")
+        self.assertIn("示例研究院", rendered)
+        self.assertIn("数据科学部", rendered)
+        self.assertIn("内部复核", rendered)
+        self.assertIn("原始图像", rendered)
+        self.assertNotIn("中南大学", rendered)
 
     def test_public_tree_passes_audit(self):
         result = audit_public.audit()

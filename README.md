@@ -45,6 +45,8 @@ lisom-ai show evidence-level-ranker
 lisom-ai verify
 ```
 
+`verify` 会检查清单和声明的依赖；默认将缺失的外部工具列为 `warnings`，用于确认运行环境。纯文档模块可运行 `lisom-ai verify --module evidence-level-ranker`；需要生成 PDF 报告时安装 Chrome/Chromium。部署前可运行 `lisom-ai verify --strict-dependencies`，让缺失的 Python 包和可检测命令导致失败；无法自动检测的材料或服务要求仍保留为警告，必须人工确认。
+
 然后安装一个能力到你的 agent 技能目录：
 
 ```bash

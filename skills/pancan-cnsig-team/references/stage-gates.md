@@ -37,8 +37,12 @@ features, copy-number signatures, prognosis, and the tumor microenvironment.
   immutable reference inputs, tool versions, seeds and predeclared tolerances.
 - **S4 Prognosis** — Build the survival table from GDC plus curated PFI, fit Cox
   and Kaplan–Meier models per context, and analyze hazard differences.
-  **Gate:** proportional-hazards checks pass, FDR is controlled, and no batch
-  information leaks into the predictors.
+  Before fitting, record covariates, missing-data handling, minimum event counts
+  per cancer type, the FDR family, and pan-cancer heterogeneity handling.
+  **Gate:** report proportional-hazards diagnostics rather than requiring a
+  non-significant violation test; for serious violations, run prespecified
+  time-dependent coefficient, time-split, or alternative-model sensitivity
+  analyses, and retain all results. No batch information may leak into predictors.
 - **S5 Microenvironment** — Compare TIMER3 multi-method correlations and
   signature-versus-infiltration differences across contexts. **Gate:**
   multiple-testing control is applied. Directional hypotheses and analysis

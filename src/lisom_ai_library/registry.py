@@ -24,6 +24,7 @@ def find_root(start: Path | None = None) -> Path:
         path = Path(configured).expanduser().resolve()
         if (path / "catalog").is_dir() and (path / "skills").is_dir():
             return path
+        raise FileNotFoundError(f"LISOM_AI_LIBRARY_ROOT is not a complete library checkout: {path}")
     start = start or Path(__file__).resolve()
     for parent in (start, *start.parents):
         if (parent / "catalog").is_dir() and (parent / "skills").is_dir():
@@ -178,8 +179,16 @@ def load_catalog_components(root: Path | None = None) -> list[dict]:
         path = Path(path_value)
         if not is_safe_relative_path(path_value):
             raise ValueError(f"catalog/ai_components.json item {index} path must be a safe relative path")
-        if item.get("upstream_commit") is not None and not re.fullmatch(r"[0-9a-f]{40}", item["upstream_commit"]):
+        commit = item.get("upstream_commit")
+        if commit is not None and (not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit)):
             raise ValueError(f"catalog/ai_components.json item {index} upstream_commit must be a full Git SHA")
+        for field in ("tasks",):
+            if field in item and not isinstance(item[field], list):
+                raise ValueError(f"catalog/ai_components.json item {index} {field} must be an array")
+        if "collection" in item and not isinstance(item["collection"], str):
+            raise ValueError(f"catalog/ai_components.json item {index} collection must be text")
+        if "reviewed_at" in item and not isinstance(item["reviewed_at"], str):
+            raise ValueError(f"catalog/ai_components.json item {index} reviewed_at must be text")
         if kind == "skill" and path.name != "SKILL.md":
             raise ValueError(f"catalog/ai_components.json item {index} skill path must end in SKILL.md")
         maturity = item.get("maturity", "reference-only")

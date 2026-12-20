@@ -62,6 +62,7 @@ def get_yesterday_date() -> str:
     return yesterday.strftime("%Y/%m/%d")
 
 def search_pubmed(query: str, date: str, max_results: int = 100, *, raise_on_error: bool = False) -> List[str]:
+    """按前一天出版日期检索，不代表 PubMed 当日新增录入。"""
     date_query = f"({query}) AND ({date}[PDAT])"
     search_url = f"{BASE_URL}/esearch.fcgi"
     params = {
@@ -98,11 +99,12 @@ def fetch_article_details(pmids: List[str], *, raise_on_error: bool = False) -> 
 
         for article in root.findall(".//PubmedArticle"):
             try:
-                title = article.find(".//ArticleTitle").text or "N/A"
+                title_element = article.find(".//ArticleTitle")
+                title = "".join(title_element.itertext()) if title_element is not None else "N/A"
                 journal = article.find(".//Journal/Title").text or "N/A"
 
                 abstract_elems = article.findall(".//Abstract/AbstractText")
-                abstract = " ".join([e.text for e in abstract_elems if e.text]) or "N/A"
+                abstract = " ".join(["".join(e.itertext()) for e in abstract_elems]) or "N/A"
 
                 author_elems = article.findall(".//Author/LastName")
                 first_author = author_elems[0].text if author_elems else "N/A"

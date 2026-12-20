@@ -134,6 +134,30 @@ class BioinfoDailyTests(unittest.TestCase):
             self.assertNotIn(label, report)
         self.assertIn("选定期刊文献", report)
 
+    def test_inline_xml_markup_does_not_truncate_title_or_abstract(self):
+        xml = b"""<PubmedArticleSet><PubmedArticle><MedlineCitation><Article>
+        <ArticleTitle>A <i>BRCA1</i> study</ArticleTitle>
+        <Abstract><AbstractText>A <b>useful</b> abstract</AbstractText></Abstract>
+        <Journal><Title>Nature</Title></Journal>
+        </Article></MedlineCitation><MedlineCitation><PMID>123</PMID></MedlineCitation><PubmedData><ArticleIdList><ArticleId IdType="doi">10.1234/test</ArticleId></ArticleIdList></PubmedData></PubmedArticle></PubmedArticleSet>"""
+        for name in ("pubmed_search.py", "pubmed_fetch.py"):
+            with self.subTest(script=name):
+                module = load_script(name)
+                response = unittest.mock.Mock()
+                response.content = xml
+                with patch.object(module.requests, "get", return_value=response):
+                    article = module.fetch_article_details(["123"], raise_on_error=True)[0]
+                self.assertEqual(article["title"], "A BRCA1 study")
+                self.assertEqual(article["abstract"], "A useful abstract")
+
+    def test_highlights_are_explicit_keyword_hints(self):
+        module = load_script("pubmed_search.py")
+        article = {"title": "Cancer study", "abstract": "CAR-T checkpoint", "categories": {"🦠 肿瘤免疫"}}
+        hint = module.generate_highlight_v2(article)
+        self.assertIn("关键词", hint)
+        self.assertNotIn("揭示", hint)
+        self.assertNotIn("开发", hint)
+
 
 if __name__ == "__main__":
     unittest.main()

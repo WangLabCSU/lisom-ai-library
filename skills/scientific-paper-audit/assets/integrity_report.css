@@ -2,7 +2,7 @@
   size: A4;
   margin: 16mm 15mm 15mm 15mm;
   @top-left {
-    content: "中南大学 生命科学学院 · 科研诚信自查";
+    content: "{{ report_header }} · 科研诚信自查";
     font-size: 7.5pt;
     color: #6b7780;
   }
