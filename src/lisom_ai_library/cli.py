@@ -382,10 +382,12 @@ def command_install(args: argparse.Namespace) -> int:
             )
             if destination.exists() or destination.is_symlink():
                 raise FileExistsError(str(destination))
-            staging_identity = staging.lstat()
+            staging_fd = os.open(staging, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+            staging_identity = os.fstat(staging_fd)
             publish_directory(staging, destination)
             published_identity = destination.lstat()
             if (staging_identity.st_dev, staging_identity.st_ino) != (published_identity.st_dev, published_identity.st_ino):
+                os.close(staging_fd)
                 raise OSError(f"Published directory identity changed unexpectedly: {destination}")
         except FileExistsError:
             print(f"Refusing to overwrite: {destination}", file=sys.stderr)
@@ -399,12 +401,14 @@ def command_install(args: argparse.Namespace) -> int:
             if staging_parent is not None:
                 shutil.rmtree(staging_parent, ignore_errors=True)
         installed.append(destination)
-        installed_identities[destination] = staging_identity
+        installed_identities[destination] = staging_fd
         print(f"Installed {module['name']} {module['version']} -> {destination}")
         if module["kind"] == "component":
             print(f"Component entrypoints: {', '.join(module['entrypoints'])}")
         if module["kind"] == "workflow":
             print("Workflow copied for review; it was not executed.")
+    for descriptor in installed_identities.values():
+        os.close(descriptor)
     return 0
 
 
@@ -412,7 +416,7 @@ def rollback_installations(installed: list[Path], identities: dict) -> None:
     for partial in installed:
         try:
             current = partial.lstat()
-            original = identities[partial]
+            original = os.fstat(identities[partial])
             if (current.st_dev, current.st_ino) != (original.st_dev, original.st_ino):
                 continue
             if partial.is_dir() and not partial.is_symlink():
