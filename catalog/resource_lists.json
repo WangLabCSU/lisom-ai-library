@@ -176,5 +176,91 @@
     "reviewed_at": "2026-12-18",
     "status": "reference-only",
     "notes": "核对时约 9.7 万 stars；星数不证明质量。分析会调用模型并可能消耗大量 token，云端发布是可选付费服务；私有代码需先审查数据处理边界，不应直接上传保密数据。"
+  },
+  {
+    "id": "paperdraw",
+    "name": "PaperDraw",
+    "category": "ai",
+    "url": "https://github.com/xzx34/PaperDraw",
+    "description": "供 Claude Code、Codex 等 agent 使用的论文图表绘制 harness：多个模型独立绘制，作者挑选后修改、校对并嵌入 LaTeX 论文。",
+    "use_when": "论文方法与主要结果基本完成后，需要设计或重绘 Figure 1、示意图、实验图表或附录表格，并希望人工挑选与多轮打磨。",
+    "entrypoints": [
+      {
+        "label": "简体中文说明",
+        "url": "https://github.com/xzx34/PaperDraw/blob/a35dad39ad33a7f6e1b14fcfeea69d45e2c4a09d/README.zh-CN.md"
+      },
+      {
+        "label": "安装指南（INSTALL.md）",
+        "url": "https://github.com/xzx34/PaperDraw/blob/a35dad39ad33a7f6e1b14fcfeea69d45e2c4a09d/INSTALL.md"
+      },
+      {
+        "label": "Skill 入口（SKILL.md）",
+        "url": "https://github.com/xzx34/PaperDraw/blob/a35dad39ad33a7f6e1b14fcfeea69d45e2c4a09d/SKILL.md"
+      }
+    ],
+    "repository": "xzx34/PaperDraw",
+    "default_branch": "main",
+    "upstream_commit": "a35dad39ad33a7f6e1b14fcfeea69d45e2c4a09d",
+    "license": "Apache-2.0",
+    "license_url": "https://github.com/xzx34/PaperDraw/blob/a35dad39ad33a7f6e1b14fcfeea69d45e2c4a09d/LICENSE",
+    "reviewed_at": "2026-12-24",
+    "status": "reference-only",
+    "notes": "需要 Python 3.10+、Chrome/Chromium、tectonic 或 latexmk，以及 Claude Code/Codex 订阅或 API key；绘图 token 消耗高（上游示例 Figure 1 四个初稿约 870 万输入 token），会将论文与数据发送给模型服务，未发表稿件先核对保密与数据政策。代码 Apache-2.0，捆绑字体遵循各自 OFL 许可；本库未实测绘图质量。"
+  },
+  {
+    "id": "craft-anything",
+    "name": "Craft Anything",
+    "category": "ai",
+    "url": "https://github.com/storytold/craft-anything",
+    "description": "ArtCraft 旗下观察网站、应用或游戏，再由编程 agent 构建、对比检查并迭代自有版本的 open-source clean-room 引擎；提供桌面 App、CLI 和约 320 个工具的 MCP 服务。官网为 https://getartcraft.com/apps/craft-anything。",
+    "use_when": "需要让 agent 系统研究并复现一个界面、交互或游戏原型，或希望通过 CLI/MCP 驱动 Study → Build → Check → Ready 工作流。",
+    "entrypoints": [
+      {
+        "label": "简体中文说明",
+        "url": "https://github.com/storytold/craft-anything/blob/7d7a8dc8af374479e309e480229d816f6f7d0bc0/README.zh.md"
+      },
+      {
+        "label": "官方 Releases 与 SHA256SUMS",
+        "url": "https://github.com/storytold/craft-anything/releases/tag/v0.7.0"
+      },
+      {
+        "label": "Claude Code 集成说明",
+        "url": "https://github.com/storytold/craft-anything/blob/7d7a8dc8af374479e309e480229d816f6f7d0bc0/docs/claude-code.md"
+      }
+    ],
+    "repository": "storytold/craft-anything",
+    "default_branch": "main",
+    "upstream_commit": "7d7a8dc8af374479e309e480229d816f6f7d0bc0",
+    "license": "MIT OR Apache-2.0",
+    "license_url": "https://github.com/storytold/craft-anything/blob/7d7a8dc8af374479e309e480229d816f6f7d0bc0/LICENSE-APACHE",
+    "reviewed_at": "2026-12-24",
+    "status": "reference-only",
+    "notes": "早期 alpha（核对 release v0.7.0），许可证为 MIT OR Apache-2.0（另见 LICENSE-MIT、ATTRIBUTION.md、NOTICE）。仅分析自己拥有或获授权的软件，不绕过 DRM、登录或反作弊；Clean room 不是操作系统沙箱；Deep 模式会读取反汇编、JS 和内部文件。编程 agent 构建会安装依赖并执行第三方构建脚本。上游说明 Claude Code builder 已支持，Codex 适配器存在但尚未在真实安装环境验证。本库另提供 craft-anything MCP 配置模板，但不分发二进制。"
+  },
+  {
+    "id": "artcraft",
+    "name": "ArtCraft",
+    "category": "ai",
+    "url": "https://github.com/storytold/artcraft",
+    "description": "ArtCraft 开源创意生态与 AI 图像/视频创作 IDE（ArtCraft Studio）；官网 https://getartcraft.com/ 汇总 PhotoCraft、VectorCraft、PdfCraft、FilmCraft 等 Crafting Apps，其中多个应用提供 <app>-cli mcp 服务。",
+    "use_when": "寻找开源图像、矢量、PDF、视频等创作工具，或为支持 MCP 的 ArtCraft Craft App 查找 AI 连接方式。",
+    "entrypoints": [
+      {
+        "label": "ArtCraft Studio README",
+        "url": "https://github.com/storytold/artcraft/blob/1f3977c6a8d1245c6406e8dc9e2f191b4de5ddd1/README.md"
+      },
+      {
+        "label": "ArtCraft Studio Releases",
+        "url": "https://github.com/storytold/artcraft/releases"
+      }
+    ],
+    "repository": "storytold/artcraft",
+    "default_branch": "main",
+    "upstream_commit": "1f3977c6a8d1245c6406e8dc9e2f191b4de5ddd1",
+    "license": "Apache-2.0",
+    "license_url": "https://github.com/storytold/artcraft/blob/1f3977c6a8d1245c6406e8dc9e2f191b4de5ddd1/LICENSE-APACHE",
+    "reviewed_at": "2026-12-24",
+    "status": "reference-only",
+    "notes": "官网与各 Craft App 的成熟度不同：上游列出的 18 个 Crafting Apps 多数处于 early alpha 或仍在开发，不能按正式稳定软件预期使用。ArtCraft Studio 与 Craft Anything 是不同项目；云端模型功能可能产生费用并涉及素材外传，使用前核对上游当前条款。详细导航见 docs/ARTCRAFT.md。"
   }
 ]

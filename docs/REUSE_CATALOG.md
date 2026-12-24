@@ -43,6 +43,7 @@ lisom-ai install --module pubmed-search
 | `lisom-catalog` | managed | 只读目录检索 stdio 服务 |
 | `filesystem` | managed | 文件系统便携模板，必须显式设置允许根目录 |
 | `remote-http` | managed | HTTP 模板，端点与 bearer token 通过环境变量注入 |
+| `craft-anything` | managed（external binary） | 仅生成外部 Craft Anything CLI v0.7.0 的 stdio 配置片段（`craft-anything-cli mcp`）；本库不下载二进制，上游为 early alpha，详见 [ArtCraft 指南](ARTCRAFT.md) |
 | `computer-use`、`magpie-artifacts`、`node-repl`、`websearch` | reference | 宿主管理服务，只登记用途，不分发本机配置 |
 
 ## 选择原则

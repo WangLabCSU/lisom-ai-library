@@ -270,5 +270,22 @@
     "license_url": "https://github.com/KnowifyLab/Understand-Anything/blob/516b0e604e01bb5c36d19b772bbbc59be7e9217c/LICENSE",
     "reviewed_at": "2026-12-18",
     "notes": "不是可单独复制的自包含 Skill：仅复制 SKILL.md 会缺少插件脚本和包依赖。请按上游说明安装完整插件；星数不证明质量，云端发布为可选服务，私有代码需先核对模型与数据边界。"
+  },
+  {
+    "key": "paperdraw-research-figures",
+    "repository": "xzx34/PaperDraw",
+    "collection": "PaperDraw",
+    "type": "skill",
+    "path": "SKILL.md",
+    "url": "https://github.com/xzx34/PaperDraw/tree/a35dad39ad33a7f6e1b14fcfeea69d45e2c4a09d",
+    "upstream_commit": "a35dad39ad33a7f6e1b14fcfeea69d45e2c4a09d",
+    "version": "reference",
+    "maturity": "reference-only",
+    "description": "多模型并行绘制、挑选、校对并安装论文 Figure 1、正文图表与附录表格到 LaTeX；需要完整 harness、模型接口、Chrome 和 LaTeX 环境。",
+    "tasks": ["论文绘图", "科研图表", "Figure 1", "LaTeX 表格", "figure", "table", "drawing"],
+    "license": "Apache-2.0",
+    "license_url": "https://github.com/xzx34/PaperDraw/blob/a35dad39ad33a7f6e1b14fcfeea69d45e2c4a09d/LICENSE",
+    "reviewed_at": "2026-12-24",
+    "notes": "完整 harness，不是可单独复制的 Skill：根目录 SKILL.md 依赖 ORGANIZER.md、STANDARDS.md、kinds/、roles/、interface/ 和 scripts/。须按上游 INSTALL.md 配置模型接口并审查脚本；自带字体另有 OFL 许可（fonts/*-OFL.txt）。绘图会消耗大量 token 并将论文与数据发送给配置的模型服务，未发表或保密稿件须先确认数据边界；上游示例仅 Figure 1 四个初稿即消耗约 870 万输入与 20 万输出 token。本库未执行或验证其绘图质量。"
   }
 ]

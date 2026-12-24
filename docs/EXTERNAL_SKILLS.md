@@ -51,12 +51,26 @@ PYTHONPATH=src python3 -m lisom_ai_library show --source all --key anthropic-pdf
 | RNA-seq 差异表达、Nextflow | `kdense-pydeseq2`、`kdense-nextflow` | `K-Dense-AI/scientific-agent-skills` |
 | Python 测试、GitHub Actions 模板 | `wshobson-python-testing-patterns`、`wshobson-github-actions-templates` | `wshobson/agents` |
 | 代码库架构图谱、知识库可视化 | `understand-anything-codebase-graph` | `KnowifyLab/Understand-Anything` |
+| 论文 Figure 1、正文图表与 LaTeX 表格绘制 | `paperdraw-research-figures` | `xzx34/PaperDraw` |
 
-完整字段见 [`catalog/ai_components.json`](../catalog/ai_components.json)。登记日期为 2026-12-18；固定提交是当时的核对点，不代表永远最新。
+完整字段见 [`catalog/ai_components.json`](../catalog/ai_components.json)。各条目核对日期见 `reviewed_at`；固定提交是当时核对的版本，不代表永远最新。
 
 这些只是入口，不是质量排行榜。Anthropic 的示例 Skill 主要用于展示模式；OpenAI 仓库按逐 Skill 许可证授权；K-Dense 明确提示合集包含社区贡献；wshobson 的插件还可能包含 Skill 之外的 Agent、命令和 hooks。安装前应阅读具体目录，而不是只看仓库首页。
 
 `understand-anything-codebase-graph` 是完整插件的入口，不是自包含 Skill。不要按下一节只复制一个目录的方式安装它；请阅读[上游中文安装说明](https://github.com/KnowifyLab/Understand-Anything/blob/516b0e604e01bb5c36d19b772bbbc59be7e9217c/READMEs/README.zh-CN.md)，安装完整插件及其脚本依赖。上游提供 Claude Code 插件安装和交互式安装器；交互式安装器会修改客户端技能链接，执行前须审查脚本。分析前确认源码外传、模型供应商、token 成本及 `.ua/` 输出目录；不要把私有或保密代码发送给未经批准的模型，也不要默认启用云端发布。
+
+`paperdraw-research-figures` 同样是**完整 harness**，不能按下一节“只复制一个目录”安装。它的根目录 [`SKILL.md`](https://github.com/xzx34/PaperDraw/blob/a35dad39ad33a7f6e1b14fcfeea69d45e2c4a09d/SKILL.md) 依赖仓库里的 `ORGANIZER.md`、`STANDARDS.md`、`kinds/`、`roles/`、`interface/` 和 `scripts/`。请先克隆并检出登记的固定提交，阅读 [INSTALL.md](https://github.com/xzx34/PaperDraw/blob/a35dad39ad33a7f6e1b14fcfeea69d45e2c4a09d/INSTALL.md) 与 [中文说明](https://github.com/xzx34/PaperDraw/blob/a35dad39ad33a7f6e1b14fcfeea69d45e2c4a09d/README.zh-CN.md)：
+
+```bash
+mkdir -p "$HOME/ai-skill-sources"
+git clone --filter=blob:none --no-checkout \
+  https://github.com/xzx34/PaperDraw.git \
+  "$HOME/ai-skill-sources/PaperDraw"
+git -C "$HOME/ai-skill-sources/PaperDraw" \
+  checkout a35dad39ad33a7f6e1b14fcfeea69d45e2c4a09d
+```
+
+安装时它会在仓库内创建 `.venv`、编写模型接口 `interface/installed.py`，并把整个目录链接到 `~/.claude/skills/paperdraw` 或 `~/.codex/skills/paperdraw`。执行前请人工阅读 `INSTALL.md`、`scripts/` 和 `interface/`，确认软链接目标不与已有目录冲突。运行还需要 Chrome/Chromium、`tectonic` 或 `latexmk`，以及 Claude Code/Codex 订阅或 API key。论文正文和数据会发送给配置的模型服务；未发表或保密稿件必须先获得作者与机构许可。上游示例中 Figure 1 的四个初稿合计消耗约 870 万输入和 20 万输出 token，成本与耗时都不可忽视。代码为 Apache-2.0，捆绑字体遵循 `fonts/` 下各自的 OFL 许可；本库只登记来源，未实测绘图效果。
 
 许可证也可能存在歧义。例如 `kdense-nextflow` 的 `SKILL.md` 写 Apache-2.0，但上游仓库根是 MIT，目录内没有单独的许可证文件。本库保留这一差异并明确提示，不替上游做法律判断；修改或再分发前应联系维护者确认。
 

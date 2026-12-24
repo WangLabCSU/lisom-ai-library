@@ -38,7 +38,7 @@ class MCPTests(unittest.TestCase):
         modules = [module for module in load_modules(ROOT) if module["kind"] == "mcp"]
         managed = {module["name"] for module in modules if module["management"] == "managed"}
         reference = {module["name"] for module in modules if module["management"] == "reference"}
-        self.assertEqual(managed, {"lisom-catalog", "filesystem", "remote-http"})
+        self.assertEqual(managed, {"lisom-catalog", "filesystem", "remote-http", "craft-anything"})
         self.assertIn("websearch", reference)
         for module in modules:
             self.assertEqual(validate_module(module, ROOT), [], module["name"])
@@ -217,8 +217,18 @@ class MCPTests(unittest.TestCase):
 
     def test_default_list_contains_only_managed_mcp(self):
         payload = json.loads(cli("list", "--kind", "mcp", "--json").stdout)
-        self.assertEqual(payload["total"], 3)
+        self.assertEqual(payload["total"], 4)
         self.assertTrue(all(item["management"] == "managed" for item in payload["items"]))
+
+    def test_craft_anything_template_only_renders_cli_mcp_command(self):
+        modules = {module["name"]: module for module in load_modules(ROOT) if module["kind"] == "mcp"}
+        craft = modules["craft-anything"]
+        self.assertEqual(craft["maturity"], "experimental")
+        self.assertEqual(craft["command"], "craft-anything-cli")
+        self.assertEqual(craft["args"], ["mcp"])
+        self.assertEqual(craft["required_env"], [])
+        rendered = tomllib.loads(render_mcp_config(craft))
+        self.assertEqual(rendered["mcp_servers"]["craft-anything"], {"command": "craft-anything-cli", "args": ["mcp"]})
 
     def test_all_list_table_identifies_repository_and_path(self):
         result = cli("list", "--kind", "skill", "--query", "evidence", "--limit", "1")

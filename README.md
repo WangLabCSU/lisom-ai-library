@@ -4,6 +4,16 @@
 
 仓库：<https://github.com/WangLabCSU/lisom-ai-library>
 
+## 重点推荐：ArtCraft 与 Craft Anything（外部开源工具）
+
+> **[ArtCraft 官网 getartcraft.com](https://getartcraft.com/)** 汇集了开源创意工具生态与 AI 创作工作台。特别推荐其中的 **[Craft Anything](https://getartcraft.com/apps/craft-anything)**：它能观察网站、应用或游戏的可见行为与结构，再调用你的编程 agent **构建自己的版本 → 对比检查 → 持续迭代**（Study → Build → Check → Ready），同时提供桌面 App、CLI 和约 320 个工具的 MCP 服务。
+
+| 你想做什么 | 从哪里开始 | 先看清楚的边界 |
+|---|---|---|
+| 让 AI 分析并复现一个网页、界面或小游戏原型 | **[Craft Anything 官网专题页](https://getartcraft.com/apps/craft-anything)** · [源码](https://github.com/storytold/craft-anything) · [本库完整使用指南](docs/ARTCRAFT.md) | 当前为 **early alpha**（核对 v0.7.0，`MIT OR Apache-2.0`）；只研究自有或获授权目标；Clean room 不是操作系统沙箱 |
+| 给 Codex / Claude Code 接入 Craft Anything MCP | 先从官网或 [Releases](https://github.com/storytold/craft-anything/releases) 安装官方 CLI 并核对 `SHA256SUMS.txt`；再运行 `codex mcp add craft-anything -- craft-anything-cli mcp`，或用本库 `lisom-ai install-mcp --module craft-anything --target ../craft-anything-mcp.local.toml` 生成 TOML 片段 | `install-mcp` **只生成配置片段**，不下载、不校验也不运行第三方二进制；Claude Code builder 已支持，Codex builder 适配器上游注明“尚未在真实安装环境验证” |
+| 找开源修图、矢量、PDF、视频工具或 AI 图像/视频 IDE | **[ArtCraft 官网](https://getartcraft.com/)** · [全部 Craft Apps](https://getartcraft.com/apps) · [ArtCraft Studio](https://github.com/storytold/artcraft) | 各 Craft App 成熟度不一，多数仍在 early alpha 或开发中；云端模型生成另涉及费用与素材数据政策 |
+
 ## 先找到你要用的能力
 
 | 你的任务 | 推荐入口 | 类型 |
@@ -70,13 +80,13 @@ PYTHONPATH=src python3 -m lisom_ai_library list --source all --kind skill --quer
 PYTHONPATH=src python3 -m lisom_ai_library show --source all --key kdense-literature-review
 ```
 
-当前入口覆盖 Anthropic、OpenAI、K-Dense 科学技能、wshobson 开发技能和 [Understand Anything](https://github.com/KnowifyLab/Understand-Anything) 代码库知识图谱等合集。`reference-only` 表示只登记来源与路径，**不包含第三方源码，也不表示本库已执行或验证**。
+当前入口覆盖 Anthropic、OpenAI、K-Dense 科学技能、wshobson 开发技能、[Understand Anything](https://github.com/KnowifyLab/Understand-Anything) 代码库知识图谱和 [PaperDraw](https://github.com/xzx34/PaperDraw) 论文图表绘制等来源。`reference-only` 表示只登记来源与路径，**不包含第三方源码，也不表示本库已执行或验证**。
 
 [第三方 Skill 使用指南](docs/EXTERNAL_SKILLS.md) 提供从任务检索、固定提交、只复制单个目录、客户端发现、安全检查到更新与贡献的完整命令。第一次使用外部合集请先读该指南；本库维护模块仍使用上面的 `lisom-ai install` 安装。
 
 ## 找学习材料、科研工具和资源库
 
-不知道学什么、用什么软件或数据库时，查看独立的 [资源导航清单](docs/RESOURCE_LISTS.md)，其中包含团队维护的 [Curated-List](https://github.com/WangLabCSU/Curated-List)、[Understand Anything](https://github.com/KnowifyLab/Understand-Anything) 代码库知识图谱，以及生信、单细胞、教育和 MCP 资源库。
+不知道学什么、用什么软件或数据库时，查看独立的 [资源导航清单](docs/RESOURCE_LISTS.md)，其中包含团队维护的 [Curated-List](https://github.com/WangLabCSU/Curated-List)、[Understand Anything](https://github.com/KnowifyLab/Understand-Anything) 代码库知识图谱、[PaperDraw](https://github.com/xzx34/PaperDraw) 论文图表绘制工具，以及生信、单细胞、教育和 MCP 资源库。
 
 资源导航与可安装能力分开：清单中的项目不能交给 `lisom-ai install`，收录也不代表本库已验证其质量或安全性。
 
@@ -84,6 +94,7 @@ PYTHONPATH=src python3 -m lisom_ai_library show --source all --key kdense-litera
 
 - [如何使用](docs/USAGE.md)：安装、检索、Skill/Component 调用、MCP 配置、Prompt/Agent/Workflow 使用与排错。
 - [第三方 Skill 使用指南](docs/EXTERNAL_SKILLS.md)：大型合集怎么搜、怎么选、怎么安全安装，以及何时收录进本库。
+- [ArtCraft 与 Craft Anything 使用指南](docs/ARTCRAFT.md)：重点外部工具的下载校验、CLI/MCP 接入、AI builder 支持现状和 Clean room/Deep 边界。
 - [资源导航清单](docs/RESOURCE_LISTS.md)：团队 Curated-List、通用资源库和单条资源 PR 的独立评审记录。
 - [何时贡献以及如何贡献](CONTRIBUTING.md)：Issue 与 PR 的选择、新增模块流程、清单示例和验收标准。
 - [团队采用与维护](docs/TEAM_GUIDE.md)：选型、权限、依赖、成熟度、版本与升级。

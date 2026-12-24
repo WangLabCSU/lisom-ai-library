@@ -76,6 +76,38 @@ class ResourceListTests(unittest.TestCase):
         self.assertEqual(skill["upstream_commit"], resource["upstream_commit"])
         self.assertIn("完整插件", skill["description"])
 
+    def test_paperdraw_is_indexed_with_harness_cost_and_license_boundaries(self):
+        resource = next(item for item in self.resources if item["id"] == "paperdraw")
+        self.assertEqual(resource["repository"], "xzx34/PaperDraw")
+        self.assertEqual(resource["license"], "Apache-2.0")
+        self.assertIn("token", resource["notes"])
+        self.assertIn("OFL", resource["notes"])
+        self.assertIn("PaperDraw", (ROOT / "README.md").read_text())
+        components = json.loads((ROOT / "catalog" / "ai_components.json").read_text())
+        skill = next(item for item in components if item["key"] == "paperdraw-research-figures")
+        self.assertEqual(skill["maturity"], "reference-only")
+        self.assertEqual(skill["path"], "SKILL.md")
+        self.assertEqual(skill["upstream_commit"], resource["upstream_commit"])
+        self.assertIn("完整 harness", skill["description"])
+
+    def test_artcraft_and_craft_anything_are_prominent_reference_entries(self):
+        craft = next(item for item in self.resources if item["id"] == "craft-anything")
+        artcraft = next(item for item in self.resources if item["id"] == "artcraft")
+        self.assertEqual(craft["repository"], "storytold/craft-anything")
+        self.assertEqual(craft["license"], "MIT OR Apache-2.0")
+        self.assertIn("Codex 适配器", craft["notes"])
+        self.assertIn("Clean room 不是操作系统沙箱", craft["notes"])
+        self.assertEqual(artcraft["repository"], "storytold/artcraft")
+        self.assertEqual(artcraft["license"], "Apache-2.0")
+        readme = (ROOT / "README.md").read_text()
+        guide = (ROOT / "docs" / "ARTCRAFT.md").read_text()
+        self.assertIn("https://getartcraft.com/", readme)
+        self.assertIn("https://getartcraft.com/apps/craft-anything", readme)
+        self.assertIn("docs/ARTCRAFT.md", readme)
+        self.assertIn("https://getartcraft.com/apps/craft-anything", guide)
+        self.assertIn("尚未在真实安装环境验证", guide)
+        self.assertIn("不是操作系统沙箱", guide)
+
 
 if __name__ == "__main__":
     unittest.main()

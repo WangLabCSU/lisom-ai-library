@@ -22,8 +22,15 @@
 | [Awesome Single Cell](https://github.com/seandavi/awesome-single-cell) | 单细胞工具与数据资源 | MIT | 数据使用需遵守伦理和许可 |
 | [Awesome MCP Servers](https://github.com/punkpeye/awesome-mcp-servers) | 寻找 MCP 服务 | MIT | 启用前审查服务源码、版本、权限和凭据 |
 | [Understand Anything](https://github.com/KnowifyLab/Understand-Anything) | 将代码库、知识库或文档转为交互式知识图谱 | MIT | 需要完整插件与模型环境；私有代码和云端发布需审查数据边界 |
+| [PaperDraw](https://github.com/xzx34/PaperDraw) | 多模型并行绘制、挑选、校对并安装论文图表到 LaTeX | Apache-2.0（字体另见 OFL） | 完整 harness；token 消耗高，未发表稿件需审查模型数据边界 |
+| [Craft Anything](https://github.com/storytold/craft-anything)（[官网专题页](https://getartcraft.com/apps/craft-anything)） | 观察网站/应用/游戏，由编程 agent 构建、对比检查并迭代自己的版本 | MIT OR Apache-2.0 | **重点推荐但为 early alpha**；Clean room 非系统沙箱；Codex builder 适配器上游尚未实机验证；详见 [ArtCraft 指南](ARTCRAFT.md) |
+| [ArtCraft](https://github.com/storytold/artcraft)（[官网](https://getartcraft.com/)） | 开源 Crafting Apps（修图、矢量、PDF、视频等）与 ArtCraft Studio AI 创作工作台 | Apache-2.0 | 多数 Craft App 处于 early alpha 或开发中；AI 云服务费用与素材政策另核 |
 
 Understand Anything 核对时约 9.7 万 stars，固定提交为 `516b0e604e01bb5c36d19b772bbbc59be7e9217c`。可先阅读[中文说明](https://github.com/KnowifyLab/Understand-Anything/blob/516b0e604e01bb5c36d19b772bbbc59be7e9217c/READMEs/README.zh-CN.md)或[在线演示](https://understand-anything.com/demo/)，再按上游安装说明部署完整插件。它会把源码发送给所配置的模型，首次全库分析可能消耗大量 token；`/understand-publish` 是可选云端服务，不是本地分析的必要条件。星数和可视化效果不证明图谱准确性，生成结果仍需回到源码核对。
+
+PaperDraw 固定提交为 `a35dad39ad33a7f6e1b14fcfeea69d45e2c4a09d`。它也登记在 [第三方 Skill 目录](EXTERNAL_SKILLS.md)（key：`paperdraw-research-figures`），可用 `lisom-ai show --source all --key paperdraw-research-figures` 查看。部署前请阅读[中文说明](https://github.com/xzx34/PaperDraw/blob/a35dad39ad33a7f6e1b14fcfeea69d45e2c4a09d/README.zh-CN.md)和 [INSTALL.md](https://github.com/xzx34/PaperDraw/blob/a35dad39ad33a7f6e1b14fcfeea69d45e2c4a09d/INSTALL.md)。星数与示例图效果不构成质量证明，最终图表的科学与事实准确性仍须作者逐图核对。
+
+Craft Anything 与 ArtCraft 另提供比通用表格更详细的专门指南：[docs/ARTCRAFT.md](ARTCRAFT.md)。Craft Anything 虽不是本库维护模块，但本库提供 `craft-anything` managed MCP **配置模板**（只生成 TOML 片段，不分发二进制），方便已自行安装官方 CLI 的用户接入客户端。
 
 ## 单条外部资源 PR 评审
 

@@ -168,7 +168,8 @@ def load_catalog_components(root: Path | None = None) -> list[dict]:
         if source_path == item["url"]:
             raise ValueError(f"catalog/ai_components.json item {index} url must match repository")
         source_path = source_path.split("?", 1)[0]
-        if source_path.split("/", 1)[0] not in {"tree", "blob"} or len(source_path.split("/")) < 3:
+        url_parts = source_path.split("/")
+        if url_parts[0] not in {"tree", "blob"} or len(url_parts) < 2 or not url_parts[1]:
             raise ValueError(f"catalog/ai_components.json item {index} url must identify a repository path")
         kind = item.get("type")
         if kind not in COMPONENT_KINDS:
@@ -194,13 +195,14 @@ def load_catalog_components(root: Path | None = None) -> list[dict]:
         maturity = item.get("maturity", "reference-only")
         if maturity != "reference-only":
             raise ValueError(f"catalog/ai_components.json item {index} maturity must be reference-only")
-        if item.get("upstream_commit") and f"/{item['upstream_commit']}/" not in item["url"]:
+        if item.get("upstream_commit") and url_parts[1] != item["upstream_commit"]:
             raise ValueError(f"catalog/ai_components.json item {index} url must match upstream_commit")
-        source_directory = path_value.removesuffix("/SKILL.md") if kind == "skill" else str(Path(path_value).parent)
+        parent_dir = str(path.parent)
+        source_directory = "" if parent_dir == "." else parent_dir
         if source_directory and f"/{source_directory}" not in item["url"]:
             raise ValueError(f"catalog/ai_components.json item {index} url must match upstream path")
         if kind == "skill":
-            name = path.parent.name
+            name = path.parent.name or repository.rsplit("/", 1)[-1].lower()
         elif path.name in {"AGENTS.md", "CLAUDE.md"}:
             repository = item.get("repository")
             if not isinstance(repository, str) or not repository.strip():
