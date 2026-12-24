@@ -44,6 +44,7 @@ class LearningRoadmapSkillTests(unittest.TestCase):
         skill_text = (SKILL / "SKILL.md").read_text()
         self.assertIn("name: wanglab-learning-roadmap", skill_text)
         self.assertIn("references/roadmap.zh-CN.md", skill_text)
+        self.assertIn("WangLab@CSU基础学习路线图.md", (SKILL / "README.md").read_text())
 
     def test_roadmap_is_complete_and_contains_no_shared_login_values(self):
         text = ROADMAP.read_text()
