@@ -9,7 +9,7 @@
 | 文件 | 说明 |
 |---|---|
 | [`SKILL.md`](SKILL.md) | 可直接交给 Codex、Claude Code 等 agent 使用的 Skill 工作流 |
-| [`references/roadmap.zh-CN.md`](references/roadmap.zh-CN.md) | WangLab@CSU 基础学习路线图；仅移除了内网共享账号与密码，其余内容与链接按原文件保留 |
+| [`references/roadmap.zh-CN.md`](references/roadmap.zh-CN.md) | WangLabCSU (LISOM) 团队学习路线图；仅移除了内网共享账号与密码，其余内容与链接按原文件保留 |
 | [`references/plan-template.md`](references/plan-template.md) | 个性化计划、周安排与复盘模板 |
 | [`library.json`](library.json) | 本库模块清单与版本信息 |
 | [`LICENSE`](LICENSE) | Apache-2.0 许可证 |
