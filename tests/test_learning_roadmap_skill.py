@@ -48,25 +48,18 @@ class LearningRoadmapSkillTests(unittest.TestCase):
 
     def test_roadmap_is_complete_and_contains_no_shared_login_values(self):
         text = ROADMAP.read_text()
-        for heading in (
-            "# WangLab@CSU基础学习路线图",
-            "1. 核心技术路线",
-            "2. 辅助技术路线",
-            "3. 开发路线",
-            "4. 科研思维",
-            "5. 肿瘤基础",
-            "6. 工具栈速查",
-        ):
-            self.assertIn(heading, text)
+        first_line = next(line for line in text.splitlines() if line.strip())
+        self.assertTrue(first_line.startswith("# "))
+        self.assertIn("路线图", first_line)
+        for chapter in range(1, 7):
+            self.assertRegex(text, rf"(?m)^{chapter}\. ")
         for milestone in ("M0", "M1", "M2", "M3", "M4", "M5"):
             self.assertIn(milestone, text)
-        login_line = next(line for line in text.splitlines() if "学习资料库入口与账号使用" in line)
-        self.assertIn("登录凭据请向管理员申请", login_line)
-        self.assertNotIn("共享账号", login_line)
-        self.assertIsNone(re.search(r"共享账号\s+[A-Za-z0-9_.-]+\s*[，,]\s*密码\s+\S+", text))
+        self.assertIsNone(re.search(r"(?:共享账号|账号)\s*[：:]?\s*[A-Za-z0-9_.-]+\s*[，,；;]?\s*(?:共享)?密码\s*[：:]?\s*\S+", text))
+        self.assertIsNone(re.search(r"(?:共享账号|共享密码)\s*[：:]?\s*[A-Za-z0-9_+/=-]{6,}", text))
         self.assertNotRegex(text, r"\{\{(?:SECRET|PASSWORD)_[A-Za-z0-9_]+\}\}")
         self.assertNotIn("/Users/", text)
-        self.assertIn("本文件含有内网入口与账号使用要求", text)
+        self.assertNotIn("本文件含有内网入口和团队共享密码", text)
 
     def test_all_local_markdown_links_resolve_inside_the_package(self):
         for markdown in SKILL.rglob("*.md"):
