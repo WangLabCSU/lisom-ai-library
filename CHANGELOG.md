@@ -1,5 +1,14 @@
 # 变更日志
 
+## 新增 PaperDraw 与 ArtCraft / Craft Anything 入口 — 2026-12-24
+
+- 在外部 Skill 目录登记 `paperdraw-research-figures`（`xzx34/PaperDraw`），固定提交并保留 Apache-2.0 许可证来源，同时说明自带字体的 OFL 许可。
+- 在资源导航清单、README 和第三方 Skill 使用指南中增加入口与使用边界：完整 harness、依赖 Chrome/LaTeX、模型接口配置、token 成本和未发表稿件的数据外传边界。
+- 修复外部目录解析器对仓库根目录 `SKILL.md`（如 `path: "SKILL.md"`、`url: .../tree/<commit>`）的入口名称与路径校验支持。
+- 在 README 顶部显著推荐 [ArtCraft](https://getartcraft.com/) 与重点工具 [Craft Anything](https://getartcraft.com/apps/craft-anything)，新增 [ArtCraft 使用指南](docs/ARTCRAFT.md)覆盖官方下载校验、CLI/MCP 接入、Clean room 与 Deep 边界、供应链与数据风险。
+- 在 `resource_lists.json` 中以 `reference-only` 登记 `craft-anything`（`MIT OR Apache-2.0`）与 `artcraft`（Apache-2.0）并固定提交；如实记录 Craft Anything 为 early alpha、Clean room 非系统沙箱、Claude Code builder 已支持而 Codex 适配器上游尚未在真实安装环境验证。
+- 在 `mcp/catalog.json` 新增 `craft-anything` managed MCP 配置模板（v0.7.0，`experimental`）：`install-mcp` 只输出 `craft-anything-cli mcp` 的 TOML 片段，不下载、不校验也不执行第三方二进制。
+
 ## 多角色独立复核与可靠性加固 — 2026-12-18
 
 - 安装改为暂存后无覆盖发布，防止目标目录被替换为符号链接后写出库外；回滚核对目录身份，避免删除替换后的用户目录。

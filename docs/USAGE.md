@@ -182,6 +182,7 @@ lisom-ai show lisom-catalog
 - `managed` 表示本库提供源码或便携配置模板，可以生成安装片段；不等于服务已自动注册。
 - `filesystem`：便携文件系统服务模板，必须显式限制允许目录。
 - `remote-http`：HTTP 服务模板，端点与令牌通过环境变量提供。
+- `craft-anything`：外部 Craft Anything CLI 的 stdio 配置模板（`craft-anything-cli mcp`）。使用前须自行从[官方 Releases](https://github.com/storytold/craft-anything/releases)安装并核对校验和；本库只生成 TOML 片段，不分发二进制。详细边界见 [ArtCraft 指南](ARTCRAFT.md)。
 - `reference` 服务：仅登记宿主用途，不能由本库安装。
 
 ### 4.2 生成并合并配置
@@ -194,6 +195,8 @@ lisom-ai install-mcp --module lisom-catalog --target ../lisom-ai-mcp.local.toml
 生成的 TOML 文件是**脱敏配置片段**，不是已经注册到客户端的完整配置。示例把它写到仓库外，降低误提交风险。请按客户端文档把它合并到本地 MCP 配置中；不要提交包含真实端点或令牌的文件。
 
 片段中的 `${NAME}` 需要客户端支持环境变量展开。若客户端不展开，请按本地配置规范手动替换为实际路径或受控引用；不要把真实令牌提交到仓库。示例中的 filesystem 包与目录一样固定为 `2.4.3`。
+
+`craft-anything` 模板不依赖 `${...}` 环境变量，直接调用 `PATH` 中的 `craft-anything-cli`；合并前请先用 `command -v craft-anything-cli` 确认命令来自你安装的官方版本。
 
 `install-mcp` 只创建新文件，拒绝覆盖已有文件，不读取或修改现有客户端配置。若目标已存在，请选择新的文件名。
 

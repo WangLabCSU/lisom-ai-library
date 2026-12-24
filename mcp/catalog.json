@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated_at": "2026-12-17T10:30:00+00:00",
+  "updated_at": "2026-12-24T00:00:00+00:00",
   "servers": [
     {
       "name": "lisom-catalog",
@@ -58,6 +58,26 @@
       "required_env": ["LISOM_MCP_URL", "LISOM_MCP_TOKEN"],
       "env": {},
       "http_headers": {"Authorization": "Bearer ${LISOM_MCP_TOKEN}"}
+    },
+    {
+      "name": "craft-anything",
+      "version": "0.7.0",
+      "maturity": "experimental",
+      "management": "managed",
+      "installable": true,
+      "transport": "stdio",
+      "command": "craft-anything-cli",
+      "args": ["mcp"],
+      "url": null,
+      "enabled": true,
+      "description": "Config-only template for an externally installed Craft Anything CLI (v0.7.0 reviewed). lisom-ai only renders a TOML fragment; it does not download, verify or execute the third-party binary.",
+      "permissions": ["filesystem", "network", "process"],
+      "required_env": [],
+      "env": {},
+      "http_headers": {},
+      "upstream": "https://github.com/storytold/craft-anything",
+      "package_version": "0.7.0",
+      "license": "MIT OR Apache-2.0"
     },
     {
       "name": "computer-use",

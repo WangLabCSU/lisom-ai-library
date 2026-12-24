@@ -9,6 +9,8 @@
 - 隔离 Python 环境可 editable 安装并运行 CLI。
 - 10 个 Skill、10 个组件、3 个 managed MCP 和 4 个 Prompt/Agent/Workflow 可发现与单独安装。
 
+> 注：以上为 2026-12-18 复核时的历史基线。2026-12-24 新增外部 `craft-anything` MCP 配置模板后，managed MCP 模板为 4 个；该模板只渲染 TOML，第三方二进制本身不属于本库已验证源码。
+
 ## 多角色复核与修复 — 2026-12-18
 
 ### 已修复

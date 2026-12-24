@@ -16,3 +16,8 @@ url = "${LISOM_MCP_URL}"
 
 [mcp_servers.remote-http.http_headers]
 Authorization = "Bearer ${LISOM_MCP_TOKEN}"
+
+# Requires craft-anything-cli v0.7.0 installed separately from official releases.
+[mcp_servers.craft-anything]
+command = "craft-anything-cli"
+args = ["mcp"]

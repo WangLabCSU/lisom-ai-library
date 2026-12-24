@@ -317,7 +317,7 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual({item["maturity"] for item in components}, {"reference-only"})
         self.assertEqual({item["repository"] for item in components}, {
             "anthropics/skills", "openai/skills", "K-Dense-AI/scientific-agent-skills", "wshobson/agents",
-            "KnowifyLab/Understand-Anything",
+            "KnowifyLab/Understand-Anything", "xzx34/PaperDraw",
         })
         for item in components:
             with self.subTest(key=item["key"]):
@@ -327,6 +327,23 @@ class RegistryTests(unittest.TestCase):
                 self.assertEqual(item["entrypoints"], [item["path"]])
                 self.assertEqual(len(item["upstream_commit"]), 40)
                 self.assertNotIn("parent", item)
+
+    def test_root_skill_md_entry_uses_repository_name_and_root_url(self):
+        from lisom_ai_library.registry import load_catalog_components
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "catalog").mkdir()
+            sha = "a" * 40
+            (root / "catalog" / "ai_components.json").write_text(json.dumps([{
+                "key": "demo-root-skill", "repository": "example/PaperDemo", "type": "skill",
+                "path": "SKILL.md", "url": f"https://github.com/example/PaperDemo/tree/{sha}",
+                "upstream_commit": sha, "description": "Root skill", "license": "Apache-2.0",
+                "license_url": f"https://github.com/example/PaperDemo/blob/{sha}/LICENSE",
+            }]))
+            components = load_catalog_components(root)
+        self.assertEqual(components[0]["name"], "paperdemo")
+        self.assertEqual(components[0]["entrypoints"], ["SKILL.md"])
 
     def test_external_catalog_validation_rejects_unsafe_or_misleading_entries(self):
         from lisom_ai_library.registry import load_catalog_components
