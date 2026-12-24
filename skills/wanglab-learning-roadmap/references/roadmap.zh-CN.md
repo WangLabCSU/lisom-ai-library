@@ -1,4 +1,4 @@
-# WangLab@CSU基础学习路线图
+# 🌀WangLabCSU (LISOM) 团队学习路线图
 
 引言
 - 被动与主动，人生的两种状态
