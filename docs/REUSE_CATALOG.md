@@ -16,6 +16,7 @@
 | `paper-to-claim-verifier` | 主张核验 | 纯文档能力 |
 | `reference-integrity-checker` | 引用完整性检查 | 纯文档能力 |
 | `reporting-guideline-compliance-checker` | 报告规范检查 | 纯文档能力 |
+| `wanglab-learning-roadmap` | 个性化路线裁剪、周计划与证据化复盘 | 纯文档；独立目录含路线图、模板与使用说明，支持单独下载或 `lisom-ai install` |
 
 以上医学研究 Skill 是 AI 辅助的初步分析工具，未经过本库的科学准确性基准验证。使用限制和人工复核要求见 [科研使用规范](SCIENTIFIC_USE.md)。
 

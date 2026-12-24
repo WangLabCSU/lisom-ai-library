@@ -26,6 +26,7 @@
 | 识别研究设计 | `study-design-identifier` | Skill |
 | 核对主张与引用是否匹配 | `paper-to-claim-verifier`、`reference-integrity-checker` | Skill |
 | 检查论文报告规范 | `reporting-guideline-compliance-checker` | Skill |
+| 为课题组成员制定和复盘个性化学习路线 | `wanglab-learning-roadmap` | Skill |
 | 让 AI 使用本库的检索能力 | `lisom-catalog` | MCP |
 | 编写 R 包更新日志 | `r-news-changelog` | Prompt |
 | 盲评两个 Skill 的输出 | `blind-skill-comparator` | Agent |
@@ -115,12 +116,13 @@ PYTHONPATH=src python3 -m lisom_ai_library show --source all --key kdense-litera
 
 ## 当前内容
 
-本库维护 **10 个 Skill、10 个独立组件、3 个 managed MCP 模板和 4 个 Prompt/Agent/Workflow**。模块数量和版本以 `lisom-ai list --json` 为准。
+本库维护 **11 个 Skill、10 个独立组件、4 个 managed MCP 模板和 4 个 Prompt/Agent/Workflow**。模块数量和版本以 `lisom-ai list --json` 为准。
 
 其中：
 
 - 5 个医学研究 Skill 提供纯文档能力，无脚本或网络依赖。
 - 5 个通用/科研 Skill 提供文献采集、PDF 证据提取、科研流程和会话恢复能力。
+- [`wanglab-learning-roadmap`](skills/wanglab-learning-roadmap/README.md) 提供 WangLab@CSU 学习路线裁剪、周计划与证据化复盘，可独立下载或通过 `lisom-ai install` 注册。
 - `lisom-catalog` 是只读目录检索 MCP，已用官方 Python MCP SDK 验证 stdio 互通。
 
 ## 安全与许可证

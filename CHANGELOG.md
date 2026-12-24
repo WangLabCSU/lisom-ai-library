@@ -1,5 +1,11 @@
 # 变更日志
 
+## 新增 WangLab@CSU 学习路线图 Skill — 2026-12-24
+
+- 新增独立目录 `skills/wanglab-learning-roadmap/`，导入团队基础学习路线图，并仅移除内网资料库共享账号与密码；其他内容和链接按原文件保留。
+- 提供针对性的背景自测、路线裁剪、周学习计划、M0–M5 里程碑验收与证据化复盘工作流，不依赖脚本、网络或额外 Python 包。
+- 补齐独立使用 README、可复制计划模板、相对路径自包含结构及安装/安全回归测试；既可直接下载该目录使用，也可通过 `lisom-ai install --module wanglab-learning-roadmap` 统一注册。
+
 ## 新增 PaperDraw 与 ArtCraft / Craft Anything 入口 — 2026-12-24
 
 - 在外部 Skill 目录登记 `paperdraw-research-figures`（`xzx34/PaperDraw`），固定提交并保留 Apache-2.0 许可证来源，同时说明自带字体的 OFL 许可。
