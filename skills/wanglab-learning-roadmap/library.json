@@ -1,0 +1,23 @@
+{
+  "name": "wanglab-learning-roadmap",
+  "version": "0.1.0",
+  "maturity": "usable",
+  "description": "Build, adapt, and review personalized onboarding and study plans from the bundled WangLab@CSU learning roadmap, with evidence-based milestone checks.",
+  "permissions": [],
+  "entrypoints": ["SKILL.md"],
+  "python_dependencies": [],
+  "external_requirements": [],
+  "license": "Apache-2.0",
+  "license_file": "LICENSE",
+  "update_policy": "review-roadmap-content-links-and-credentials",
+  "curation": {
+    "status": "reviewed",
+    "reviewed_on": "2026-12-24",
+    "scope": "Pure prompt and reference skill. The bundled roadmap is a near-verbatim team copy with only the internal shared account and password removed.",
+    "adaptations": [
+      "Removed the internal resource-library account and password values while preserving the remaining roadmap content and links as requested by the maintainer.",
+      "Added a targeted workflow for background assessment, personal roadmap selection, weekly planning, milestone-gate review, and evidence-based progress auditing.",
+      "Added standalone package documentation, reusable plan templates, and regression tests for installation, portability, and credential removal."
+    ]
+  }
+}
